@@ -128,8 +128,8 @@ photoPositions.forEach((p, idx) => {
 const dustMotes = [];
 for (let i = 0; i < 28; i++) {
   dustMotes.push({
-    x: 180 + rand() * 260,
-    y: 220 + rand() * 420,
+    x: 150 + rand() * 150,
+    y: 210 + rand() * 440,
     r: 1.2 + rand() * 2.2,
     speed: 0.3 + rand() * 0.8,
     phase: rand() * Math.PI * 2
@@ -176,7 +176,6 @@ function handleTap(x, y) {
 
   // Кнопка перехода справа (в части 1)
   if (state.scene === 0 && state.targetScene === 0) {
-    // Стрелка-вкладка справа (x>410, y 350..490)
     if (x > 408 && y > 330 && y < 510) {
       setScene(1);
       return;
@@ -214,35 +213,35 @@ function handleTap(x, y) {
       setScene(0);
       return;
     }
+    // Стрелка/дверь вперёд справа (#2 на схеме)
+    if (x > 408 && y > 330 && y < 510) {
+      showThought('Выход в зал и прихожую — дальше по коридору 🚪', 2600);
+      return;
+    }
     // Сумка на поясе девушки (если взята книга и ещё не смотрели)
-    if (state.bookTaken && x > 245 && x < 295 && y > 525 && y < 590) {
+    if (state.bookTaken && x > 242 && x < 296 && y > 520 && y < 590) {
       state.bagViewed = true;
       state.inventoryOpen = true;
       if (navigator.vibrate) navigator.vibrate(10);
       return;
     }
-    // Окно с цветами
-    if (x > 260 && x < 405 && y > 150 && y < 340) {
-      showThought('Тёплый летний вечер… самое время для прогулки ☀️', 2800);
+    // Окно по центру с цветами
+    if (x > 156 && x < 294 && y > 125 && y < 350) {
+      showThought('Тёплый летний день… самое время для прогулки ☀️', 2800);
       return;
     }
-    // Шкаф с одеждой
-    if (x > 32 && x < 212 && y > 180 && y < 425) {
+    // Шкаф слева
+    if (x > 6 && x < 135 && y > 165 && y < 438) {
       showThought('Надо выбрать, что надеть на нашу встречу…', 2600);
       return;
     }
-    // Туалетный столик
-    if (x > 245 && x < 418 && y > 400 && y < 620) {
-      showThought('Зеркало, духи, любимая помада — всё готово ✨', 2600);
-      return;
-    }
-    // Коричневая дверь
-    if (x > 8 && x < 78 && y > 310 && y < 560) {
-      showThought('Выход в зал — дальше по коридору 🚪', 2600);
+    // Книжный столик с зеркалом справа
+    if (x > 288 && x < 440 && y > 330 && y < 665) {
+      showThought('Зеркало, духи, любимая помада и книги — всё готово ✨', 2600);
       return;
     }
     // Девушка в центре
-    if (x > 165 && x < 285 && y > 420 && y < 640) {
+    if (x > 165 && x < 285 && y > 415 && y < 600) {
       showThought(state.bookTaken ? 'Книга уже в сумке, идём!' : 'Так, я готова выходить!', 2400);
       return;
     }
@@ -266,7 +265,6 @@ canvas.addEventListener('pointerup', e => {
   const dy = y - pointerStart.y;
   pointerStart = null;
 
-  // Свайп влево/вправо для переключения половин комнаты
   if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
     if (dx < 0 && state.scene === 0 && state.targetScene === 0) {
       setScene(1);
@@ -298,7 +296,6 @@ function drawBg(wallBaseY, warmRight = false) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, wallBaseY);
 
-  // Вертикальные полосы обоев
   ctx.save();
   ctx.globalAlpha = 0.13;
   ctx.fillStyle = '#0b5925';
@@ -307,7 +304,6 @@ function drawBg(wallBaseY, warmRight = false) {
   }
   ctx.restore();
 
-  // Тёплый отблеск справа (17:00) для части 2
   if (warmRight) {
     const wg = ctx.createRadialGradient(350, 260, 20, 310, 300, 380);
     wg.addColorStop(0, 'rgba(255,224,145,0.36)');
@@ -317,7 +313,6 @@ function drawBg(wallBaseY, warmRight = false) {
     ctx.fillRect(0, 0, W, wallBaseY);
   }
 
-  // Пол — ламинат в перспективе
   const fg = ctx.createLinearGradient(0, wallBaseY, 0, H);
   if (!warmRight) {
     fg.addColorStop(0, '#a67b4c');
@@ -331,7 +326,6 @@ function drawBg(wallBaseY, warmRight = false) {
   ctx.fillStyle = fg;
   ctx.fillRect(0, wallBaseY, W, H - wallBaseY);
 
-  // Линии досок ламината
   ctx.strokeStyle = 'rgba(75,45,18,0.30)';
   ctx.lineWidth = 1.5;
   let yLine = wallBaseY + 12;
@@ -353,7 +347,6 @@ function drawBg(wallBaseY, warmRight = false) {
     ctx.stroke();
   }
 
-  // Плинтус
   ctx.fillStyle = '#6e5236';
   ctx.fillRect(0, wallBaseY - 6, W, 8);
 }
@@ -427,24 +420,19 @@ function drawGirlPhoto(p) {
   const hx = px + iw / 2;
   const hy = py + ih / 2 + 1;
 
-  // Задние волосы
   ctx.fillStyle = '#e5dfd2';
   ctx.beginPath(); ctx.ellipse(hx, hy - 1, iw*0.38, ih*0.42, 0, 0, Math.PI*2); ctx.fill();
-  // Лицо
   ctx.fillStyle = '#fcebe1';
   ctx.beginPath(); ctx.ellipse(hx, hy, iw*0.25, ih*0.25, 0, 0, Math.PI*2); ctx.fill();
-  // Чёлка
   ctx.fillStyle = '#ede8dc';
   ctx.beginPath();
   ctx.moveTo(hx - iw*0.27, hy - 1);
   ctx.quadraticCurveTo(hx, hy - ih*0.34, hx + iw*0.27, hy - 1);
   ctx.quadraticCurveTo(hx, hy - 3.5, hx - iw*0.27, hy - 1);
   ctx.fill();
-  // Глаза
   ctx.fillStyle = '#362723';
   ctx.beginPath(); ctx.arc(hx - 2.4, hy + 0.8, 0.9, 0, Math.PI*2); ctx.fill();
   ctx.beginPath(); ctx.arc(hx + 2.4, hy + 0.8, 0.9, 0, Math.PI*2); ctx.fill();
-  // Губы
   ctx.fillStyle = '#b85c58';
   ctx.beginPath(); ctx.ellipse(hx, hy + 4, 1.9, 0.95, 0, 0, Math.PI*2); ctx.fill();
 
@@ -472,7 +460,7 @@ function drawGirlPhoto(p) {
 }
 
 // ============================================================
-//  ЧАСТЬ 1: СПАЛЬНЯ (с исправлениями)
+//  ЧАСТЬ 1: СПАЛЬНЯ
 // ============================================================
 
 function drawSideCabinetWallsAndLegs() {
@@ -710,7 +698,6 @@ function drawBed3D() {
   ctx.fillStyle = '#7a451f';
   ctx.fillRect(botRect.left - 4, botRect.y + 27, botRect.w + 8, 5);
 
-  // Матрас
   const matG = ctx.createLinearGradient(0, topRect.y, 0, botRect.y);
   matG.addColorStop(0, '#e2ded2');
   matG.addColorStop(1, '#c0baaa');
@@ -726,7 +713,7 @@ function drawBed3D() {
   drawSinglePillow(104, 408, 116, 50);
   drawSinglePillow(228, 408, 116, 50);
   drawCharacter3D();
-  drawGreenBlanket(); // гладкое зелёное одеяло без царапин
+  drawGreenBlanket();
   drawGuineaPig(304, 558);
 }
 
@@ -802,7 +789,6 @@ function drawCharacter3D() {
   ctx.beginPath(); ctx.arc(cx + 24, headY + 9, 1.9, 0, Math.PI * 2); ctx.fill();
 }
 
-// Гладкое зелёное одеяло без царапин/ворса
 function drawGreenBlanket() {
   const topEdgeY = state.awake ? 438 : 433;
   const topLeft = 92, topRight = 358;
@@ -818,7 +804,6 @@ function drawGreenBlanket() {
   ctx.closePath();
   ctx.clip();
 
-  // Чистый насыщенный зелёный градиент
   const g = ctx.createLinearGradient(0, topEdgeY, 0, botY);
   g.addColorStop(0, '#2cc260');
   g.addColorStop(0.45, '#21aa50');
@@ -826,7 +811,6 @@ function drawGreenBlanket() {
   ctx.fillStyle = g;
   ctx.fillRect(0, topEdgeY - 10, W, botY - topEdgeY + 20);
 
-  // Мягкие объёмные складки (без «царапин»)
   ctx.strokeStyle = 'rgba(8,75,28,0.22)';
   ctx.lineWidth = 4;
   for (let i = 1; i <= 3; i++) {
@@ -850,7 +834,6 @@ function drawGreenBlanket() {
   }
   ctx.restore();
 
-  // Пушистый подворот у горла
   ctx.strokeStyle = '#52d87c';
   ctx.lineWidth = 5;
   ctx.beginPath();
@@ -937,7 +920,6 @@ function drawUpperCabinetAndToys() {
   roundRect(W/2 - 11, cabY + 16, 8, 4, 2); ctx.fill();
   roundRect(W/2 + 3, cabY + 16, 8, 4, 2); ctx.fill();
 
-  // Белая полка с 20 книгами
   const sx = 84, sy = cabY + 38, sw = W - 168, sh = cabH - 38;
   ctx.fillStyle = '#f2f0ea';
   ctx.fillRect(sx, sy, sw, sh);
@@ -968,7 +950,6 @@ function drawUpperCabinetAndToys() {
     ctx.restore();
   });
 
-  // Подсветка особой книги (слегка выдвинута)
   if (!state.bookTaken) {
     const b = specialBook;
     const by = sy + sh - 8 - b.h - 3;
@@ -1180,405 +1161,487 @@ function drawRoomA() {
 }
 
 // ============================================================
-//  ЧАСТЬ 2: ЗОНА СБОРОВ (шкаф, столик, окно 17:00, девушка в центре)
+//  ЧАСТЬ 2: ЗОНА СБОРОВ (ПО СХЕМЕ)
+//  Слева — шкаф (#4), по центру — белое окно + пышные шторы + цветы,
+//  справа — серый книжный столик с зеркалом (#3),
+//  в центре комнаты — девушка.
 // ============================================================
 
 function drawRoomB() {
   const wallBaseY = 432;
-  drawBg(wallBaseY, true);
 
-  // Ковёр в центре комнаты
+  // Тот же фон/обои/пол, что и в части 1 — комната едина
+  drawBg(wallBaseY, false);
+
+  // Мягкий дневной свет из центрального окна на обои
+  const wallGlow = ctx.createRadialGradient(225, 230, 20, 225, 260, 260);
+  wallGlow.addColorStop(0, 'rgba(255,248,220,0.32)');
+  wallGlow.addColorStop(0.55, 'rgba(255,242,200,0.12)');
+  wallGlow.addColorStop(1, 'rgba(255,242,200,0)');
+  ctx.fillStyle = wallGlow;
+  ctx.fillRect(0, 0, W, wallBaseY);
+
+  // Ковёр в центре комнаты под девушкой
   drawRug();
 
-  // 1. Коричневая дверь (слева)
-  drawBrownDoor();
+  // 1. Слева — шкаф (#4, коричневый)
+  drawWardrobeLeft();
 
-  // 2. Окно с видом на лето 17:00 и тёмно-серыми шторами (справа)
-  drawWindow17();
+  // 2. По центру — белое окно с белым подоконником, цветами и пышными шторами
+  drawCenterWindowWithCurtains();
 
-  // 3. Шкаф с одеждой (слева-сзади, между дверью и окном, 2 глухие двери, бежево-коричневый)
-  drawWardrobe();
+  // 3. Справа — серый книжный столик с зеркалом (#3)
+  drawDressingTableRight();
 
-  // 4. Туалетный столик с зеркалом и ящиками (справа-спереди)
-  drawDressingTable();
-
-  // 5. Девушка в центре между шкафом и столиком
+  // 4. По центру комнаты — девушка
   drawStandingGirl(225, 448);
 
-  // 6. Тёплый солнечный луч от окна через комнату + пылинки
-  drawEveningSunlight();
+  // 5. Дневной луч от окна + пылинки
+  drawDaylightFromWindow();
 }
 
 function drawRug() {
   ctx.save();
   ctx.fillStyle = 'rgba(30,25,15,0.18)';
   ctx.beginPath();
-  ctx.ellipse(225, 650, 150, 52, 0, 0, Math.PI * 2);
+  ctx.ellipse(225, 650, 148, 50, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const rg = ctx.createRadialGradient(225, 645, 15, 225, 645, 150);
-  rg.addColorStop(0, '#f2e2c4');
-  rg.addColorStop(0.7, '#dfc8a2');
-  rg.addColorStop(1, '#c5a97e');
+  const rg = ctx.createRadialGradient(225, 644, 15, 225, 644, 148);
+  rg.addColorStop(0, '#f5e8ce');
+  rg.addColorStop(0.7, '#e3cda8');
+  rg.addColorStop(1, '#c9ae82');
   ctx.fillStyle = rg;
   ctx.beginPath();
-  ctx.ellipse(225, 640, 142, 46, 0, 0, Math.PI * 2);
+  ctx.ellipse(225, 640, 140, 44, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = 'rgba(140,105,65,0.45)';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.ellipse(225, 640, 128, 38, 0, 0, Math.PI * 2);
+  ctx.ellipse(225, 640, 126, 36, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 }
 
-function drawBrownDoor() {
-  const dx = 12, dy = 315, dw = 64, dh = 215;
+// --- 1. ШКАФ СЛЕВА (#4, коричневый) ---
+function drawWardrobeLeft() {
+  const x = 10, y = 174, w = 114, h = 264;
 
-  // Тень
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
-  ctx.fillRect(dx - 4, dy - 4, dw + 8, dh + 6);
+  // Тень на полу
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(x + w/2 + 8, y + h + 4, w/2 + 12, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Коробка двери
-  ctx.fillStyle = '#6b3e1e';
-  ctx.fillRect(dx, dy, dw, dh);
+  // Боковая грань справа (3/4 объём)
+  ctx.fillStyle = '#704923';
+  ctx.beginPath();
+  ctx.moveTo(x + w, y + 8);
+  ctx.lineTo(x + w + 11, y - 4);
+  ctx.lineTo(x + w + 11, y + h - 8);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+  ctx.fill();
 
-  // Полотно коричневое
-  const dg = ctx.createLinearGradient(dx, dy, dx + dw, dy + dh);
-  dg.addColorStop(0, '#985e34');
-  dg.addColorStop(0.5, '#875029');
-  dg.addColorStop(1, '#784520');
-  ctx.fillStyle = dg;
-  ctx.fillRect(dx + 5, dy + 5, dw - 10, dh - 5);
+  // Верхняя крышка (карниз)
+  ctx.fillStyle = '#c08850';
+  ctx.beginPath();
+  ctx.moveTo(x - 4, y + 2);
+  ctx.lineTo(x + w + 2, y + 2);
+  ctx.lineTo(x + w + 13, y - 10);
+  ctx.lineTo(x + 7, y - 10);
+  ctx.closePath();
+  ctx.fill();
 
-  // Филёнки двери
-  ctx.strokeStyle = 'rgba(55,28,10,0.45)';
+  // Основной корпус (тёплый коричневый)
+  const wg = ctx.createLinearGradient(x, y, x + w, y + h);
+  wg.addColorStop(0, '#b87d47');
+  wg.addColorStop(0.5, '#a36a38');
+  wg.addColorStop(1, '#8b5628');
+  ctx.fillStyle = wg;
+  ctx.fillRect(x, y + 4, w, h - 4);
+
+  // Верхний карниз-планка
+  ctx.fillStyle = '#c99159';
+  ctx.fillRect(x - 2, y + 4, w + 4, 10);
+  ctx.fillStyle = 'rgba(60,30,8,0.35)';
+  ctx.fillRect(x - 2, y + 14, w + 4, 4);
+
+  // Цоколь внизу
+  ctx.fillStyle = '#6f441f';
+  ctx.fillRect(x, y + h - 18, w, 18);
+
+  // Две распашные дверцы с филёнками
+  const doorW = w / 2 - 5;
+  const doorTop = y + 22;
+  const doorH = h - 46;
+
+  // Левая дверца
+  const dg1 = ctx.createLinearGradient(x + 4, doorTop, x + 4 + doorW, doorTop + doorH);
+  dg1.addColorStop(0, '#c68c55');
+  dg1.addColorStop(1, '#aa713f');
+  ctx.fillStyle = dg1;
+  ctx.fillRect(x + 4, doorTop, doorW, doorH);
+
+  // Филёнка левой дверцы
+  ctx.strokeStyle = 'rgba(85,45,15,0.55)';
   ctx.lineWidth = 2;
-  ctx.strokeRect(dx + 12, dy + 16, dw - 24, 78);
-  ctx.strokeRect(dx + 12, dy + 106, dw - 24, 88);
+  ctx.strokeRect(x + 10, doorTop + 10, doorW - 12, doorH - 20);
+  ctx.strokeStyle = 'rgba(255,225,180,0.25)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 11.5, doorTop + 11.5, doorW - 15, doorH - 23);
 
-  // Ручка
-  ctx.fillStyle = '#e6c875';
-  ctx.beginPath(); ctx.arc(dx + dw - 13, dy + 112, 4.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff3c4';
-  ctx.beginPath(); ctx.arc(dx + dw - 14, dy + 111, 1.5, 0, Math.PI * 2); ctx.fill();
+  // Правая дверца
+  const rx = x + w / 2 + 1;
+  const dg2 = ctx.createLinearGradient(rx, doorTop, rx + doorW, doorTop + doorH);
+  dg2.addColorStop(0, '#c68c55');
+  dg2.addColorStop(1, '#aa713f');
+  ctx.fillStyle = dg2;
+  ctx.fillRect(rx, doorTop, doorW, doorH);
+
+  ctx.strokeStyle = 'rgba(85,45,15,0.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(rx + 6, doorTop + 10, doorW - 12, doorH - 20);
+  ctx.strokeStyle = 'rgba(255,225,180,0.25)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(rx + 7.5, doorTop + 11.5, doorW - 15, doorH - 23);
+
+  // Щель между дверцами
+  ctx.strokeStyle = '#5c3616';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2 + 0.5, doorTop);
+  ctx.lineTo(x + w / 2 + 0.5, doorTop + doorH);
+  ctx.stroke();
+
+  // Золотистые ручки
+  ctx.fillStyle = '#f0d48c';
+  roundRect(x + w / 2 - 11, doorTop + doorH * 0.45, 4.5, 20, 2);
+  ctx.fill();
+  roundRect(x + w / 2 + 7, doorTop + doorH * 0.45, 4.5, 20, 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,250,220,0.8)';
+  ctx.fillRect(x + w / 2 - 10, doorTop + doorH * 0.47, 1.5, 12);
+  ctx.fillRect(x + w / 2 + 8, doorTop + doorH * 0.47, 1.5, 12);
+
+  // Коробка сверху на шкафу
+  ctx.fillStyle = '#e3d6c3';
+  roundRect(x + 58, y - 24, 38, 14, 3); ctx.fill();
+  ctx.fillStyle = '#c97a7a';
+  ctx.fillRect(x + 74, y - 24, 5, 14);
 }
 
-function drawWindow17() {
-  // Координаты окна (правая стена)
-  const wx = 266, wy = 122, ww = 132, wh = 198;
+// --- 2. ЦЕНТРАЛЬНОЕ ОКНО + ПЫШНЫЕ ШТОРЫ + ЦВЕТЫ ---
+function drawCenterWindowWithCurtains() {
+  const cx = 225;
+  const wx = 166, wy = 144, ww = 118, wh = 176;
+  const sillY = wy + wh;
 
-  // 1. Тёмно-серые шторы (графит/сизо-серый, не чистый серый) по бокам окна
-  function drawCurtain(x, w, flip) {
-    const cg = ctx.createLinearGradient(x, wy - 18, x + w, wy + wh + 25);
-    cg.addColorStop(0, '#4e5660');
-    cg.addColorStop(0.5, '#3e454f');
-    cg.addColorStop(1, '#2f353e');
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.moveTo(x, wy - 22);
-    ctx.lineTo(x + w, wy - 18);
-    ctx.quadraticCurveTo(x + w - (flip ? 6 : 10), wy + wh * 0.55, x + w - (flip ? 2 : 6), wy + wh + 22);
-    ctx.lineTo(x + (flip ? -4 : 2), wy + wh + 22);
-    ctx.closePath();
-    ctx.fill();
+  // --- Карниз для штор ---
+  ctx.fillStyle = '#5e4128';
+  roundRect(122, 114, 206, 8, 4);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,230,180,0.35)';
+  ctx.fillRect(124, 115, 202, 2);
+  // Навершия карниза
+  ctx.fillStyle = '#d6b06b';
+  ctx.beginPath(); ctx.arc(120, 118, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(330, 118, 5.5, 0, Math.PI * 2); ctx.fill();
 
-    // Складки шторы
-    ctx.strokeStyle = 'rgba(15,18,22,0.45)';
-    ctx.lineWidth = 2;
-    for (let i = 1; i <= 3; i++) {
-      const sx = x + (w * i) / 4;
-      ctx.beginPath();
-      ctx.moveTo(sx, wy - 16);
-      ctx.quadraticCurveTo(sx + (flip ? -3 : 3), wy + wh * 0.5, sx, wy + wh + 18);
-      ctx.stroke();
-    }
-    // Светлый блик от солнца на внутреннем крае
-    ctx.strokeStyle = 'rgba(255,210,130,0.25)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    if (!flip) {
-      ctx.moveTo(x + w - 2, wy - 10);
-      ctx.lineTo(x + w - 5, wy + wh + 12);
-    } else {
-      ctx.moveTo(x + 2, wy - 10);
-      ctx.lineTo(x + 5, wy + wh + 12);
-    }
-    ctx.stroke();
-  }
+  // --- Пышные шторы по бокам окна ---
+  drawLushCurtain(132, 120, 46, 304, false);
+  drawLushCurtain(272, 120, 46, 304, true);
 
-  drawCurtain(wx - 36, 38, false);
-  drawCurtain(wx + ww - 2, 38, true);
-
-  // Карниз
-  ctx.fillStyle = '#4a3525';
-  ctx.fillRect(wx - 44, wy - 26, ww + 88, 7);
-
-  // 2. Проём окна — летний вечер (~17:00)
+  // --- Проём окна (светлый летний день) ---
   ctx.save();
   ctx.beginPath();
   ctx.rect(wx, wy, ww, wh);
   ctx.clip();
 
-  // Небо: тёплое золотисто-персиковое с переходом к нежно-голубому вверху
-  const sky = ctx.createLinearGradient(wx, wy, wx + ww * 0.4, wy + wh);
-  sky.addColorStop(0, '#7fb8e6');
-  sky.addColorStop(0.42, '#f5c78e');
-  sky.addColorStop(0.75, '#ffbe6b');
-  sky.addColorStop(1, '#ff9848');
+  // Небо: свежее, светлое
+  const sky = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+  sky.addColorStop(0, '#9ed4f5');
+  sky.addColorStop(0.55, '#d8f0ff');
+  sky.addColorStop(1, '#fff7e6');
   ctx.fillStyle = sky;
   ctx.fillRect(wx, wy, ww, wh);
 
-  // Солнце низко (~17:00), тёплое свечение
-  const sunX = wx + ww * 0.62, sunY = wy + wh * 0.56;
-  const sunGlow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 85);
-  sunGlow.addColorStop(0, 'rgba(255,252,230,0.98)');
-  sunGlow.addColorStop(0.25, 'rgba(255,230,150,0.85)');
-  sunGlow.addColorStop(0.6, 'rgba(255,180,90,0.35)');
-  sunGlow.addColorStop(1, 'rgba(255,160,60,0)');
-  ctx.fillStyle = sunGlow;
+  // Мягкие облака
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.beginPath();
+  ctx.ellipse(wx + 32, wy + 38, 24, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(wx + 52, wy + 34, 18, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(wx + 86, wy + 58, 22, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Солнечное свечение
+  const sunG = ctx.createRadialGradient(wx + ww * 0.75, wy + 42, 4, wx + ww * 0.75, wy + 42, 48);
+  sunG.addColorStop(0, 'rgba(255,252,230,0.98)');
+  sunG.addColorStop(0.4, 'rgba(255,240,180,0.55)');
+  sunG.addColorStop(1, 'rgba(255,235,160,0)');
+  ctx.fillStyle = sunG;
   ctx.fillRect(wx, wy, ww, wh);
 
-  ctx.fillStyle = '#fffbe6';
-  ctx.beginPath(); ctx.arc(sunX, sunY, 16, 0, Math.PI * 2); ctx.fill();
-
-  // Лёгкие летние облака
-  ctx.fillStyle = 'rgba(255,245,230,0.55)';
-  ctx.beginPath(); ctx.ellipse(wx + 35, wy + 42, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(wx + 88, wy + 68, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Зелень/деревья за окном (лето)
-  ctx.fillStyle = '#4e8743';
+  // Летняя зелень за окном
+  ctx.fillStyle = '#5ca354';
   ctx.beginPath();
-  ctx.arc(wx + 26, wy + wh - 52, 28, 0, Math.PI * 2);
-  ctx.arc(wx + 58, wy + wh - 44, 24, 0, Math.PI * 2);
-  ctx.arc(wx + 104, wy + wh - 48, 26, 0, Math.PI * 2);
+  ctx.arc(wx + 22, wy + wh - 36, 26, 0, Math.PI * 2);
+  ctx.arc(wx + 58, wy + wh - 30, 28, 0, Math.PI * 2);
+  ctx.arc(wx + 98, wy + wh - 34, 26, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#3c7034';
+  ctx.fillStyle = '#478a40';
   ctx.beginPath();
-  ctx.arc(wx + 40, wy + wh - 36, 25, 0, Math.PI * 2);
-  ctx.arc(wx + 86, wy + wh - 34, 27, 0, Math.PI * 2);
+  ctx.arc(wx + 38, wy + wh - 22, 24, 0, Math.PI * 2);
+  ctx.arc(wx + 80, wy + wh - 20, 26, 0, Math.PI * 2);
   ctx.fill();
 
-  // Золотая листва/отблеск солнца на деревьях
-  ctx.fillStyle = 'rgba(255,215,110,0.35)';
-  ctx.beginPath(); ctx.arc(wx + 68, wy + wh - 52, 22, 0, Math.PI * 2); ctx.fill();
+  // Травяная лужайка внизу
+  ctx.fillStyle = '#78b864';
+  ctx.fillRect(wx, wy + wh - 18, ww, 18);
 
-  // Трава/двор внизу окна
-  ctx.fillStyle = '#6ba154';
-  ctx.fillRect(wx, wy + wh - 24, ww, 24);
   ctx.restore();
 
-  // 3. Белая рама окна
-  ctx.strokeStyle = '#f7f6f2';
-  ctx.lineWidth = 8;
+  // --- Белая рама окна ---
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 9;
   ctx.strokeRect(wx, wy, ww, wh);
 
-  // Вертикальная и горизонтальная перекладины
-  ctx.strokeStyle = '#f7f6f2';
+  // Переплёты (4 створки)
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.moveTo(wx + ww * 0.5, wy);
-  ctx.lineTo(wx + ww * 0.5, wy + wh);
+  ctx.moveTo(wx + ww / 2, wy);
+  ctx.lineTo(wx + ww / 2, wy + wh);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(wx, wy + wh * 0.48);
   ctx.lineTo(wx + ww, wy + wh * 0.48);
   ctx.stroke();
 
-  // Тонкая тень внутри рамы
-  ctx.strokeStyle = 'rgba(120,115,105,0.35)';
+  // Тонкая внутренняя тень рамы
+  ctx.strokeStyle = 'rgba(120,130,140,0.28)';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(wx + 4, wy + 4, ww - 8, wh - 8);
+  ctx.strokeRect(wx + 4.5, wy + 4.5, ww - 9, wh - 9);
 
-  // 4. Белый подоконник
-  const sillY = wy + wh;
-  ctx.fillStyle = '#d9d6ce';
-  ctx.fillRect(wx - 12, sillY + 8, ww + 24, 8);
+  // --- Белый подоконник (объёмный) ---
+  ctx.fillStyle = '#e3e1da';
+  ctx.fillRect(wx - 16, sillY + 6, ww + 32, 8);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(wx - 10, sillY, ww + 20, 10);
-  ctx.fillStyle = '#e8e5dd';
-  ctx.fillRect(wx - 6, sillY + 10, ww + 12, 6);
+  ctx.beginPath();
+  ctx.moveTo(wx - 18, sillY - 2);
+  ctx.lineTo(wx + ww + 18, sillY - 2);
+  ctx.lineTo(wx + ww + 14, sillY + 7);
+  ctx.lineTo(wx - 14, sillY + 7);
+  ctx.closePath();
+  ctx.fill();
+  // Блик на подоконнике
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillRect(wx - 12, sillY - 1, ww + 24, 3);
+  // Тень под подоконником
+  ctx.fillStyle = 'rgba(40,45,35,0.22)';
+  ctx.fillRect(wx - 12, sillY + 13, ww + 24, 5);
 
-  // 5. Цветы на подоконнике (горшочки)
-  drawSillFlower(wx + 16, sillY - 2, '#e86f8a', '#f7a6b8'); // розовый
-  drawSillFlower(wx + 46, sillY - 2, '#f2c84b', '#ffe48c'); // жёлтый
-  drawSillFlower(wx + 84, sillY - 2, '#ffffff', '#ffe8ee'); // белый с розовым
-  drawSillFlower(wx + 110, sillY - 2, '#e05a5a', '#ff9e9e'); // красный
+  // --- Цветы на белом подоконнике ---
+  drawSillFlower(wx + 16, sillY - 3, '#e86f8a', '#ffb3c4');
+  drawSillFlower(wx + 45, sillY - 3, '#f2c84b', '#ffe68f');
+  drawSillFlower(wx + 74, sillY - 3, '#ffffff', '#ffe3ea');
+  drawSillFlower(wx + 101, sillY - 3, '#e05a5a', '#ff9c9c');
+}
+
+function drawLushCurtain(x, y, w, h, flip) {
+  ctx.save();
+
+  // Тень от шторы на стене
+  ctx.fillStyle = 'rgba(15,35,18,0.16)';
+  ctx.beginPath();
+  if (!flip) {
+    ctx.ellipse(x + w * 0.65, y + h * 0.5, w * 0.55, h * 0.48, 0, 0, Math.PI * 2);
+  } else {
+    ctx.ellipse(x + w * 0.35, y + h * 0.5, w * 0.55, h * 0.48, 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+
+  // Основа шторы (кремово-золотистая, пышная)
+  const baseG = ctx.createLinearGradient(x, y, x + w, y + h);
+  baseG.addColorStop(0, '#fbf1dc');
+  baseG.addColorStop(0.35, '#f0ddb8');
+  baseG.addColorStop(0.7, '#dfc493');
+  baseG.addColorStop(1, '#c7a875');
+  ctx.fillStyle = baseG;
+
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  if (!flip) {
+    // Внешний край слева пышный, внутренний справа перехвачен подхватом
+    ctx.bezierCurveTo(x + w + 6, y + h * 0.32, x + w - 12, y + h * 0.52, x + w - 4, y + h * 0.62);
+    ctx.bezierCurveTo(x + w + 4, y + h * 0.78, x + w + 10, y + h * 0.92, x + w + 6, y + h);
+    ctx.lineTo(x - 2, y + h);
+    ctx.bezierCurveTo(x - 6, y + h * 0.75, x - 6, y + h * 0.25, x, y);
+  } else {
+    ctx.bezierCurveTo(x + w + 6, y + h * 0.25, x + w + 6, y + h * 0.75, x + w + 2, y + h);
+    ctx.lineTo(x - 6, y + h);
+    ctx.bezierCurveTo(x - 10, y + h * 0.92, x - 4, y + h * 0.78, x + 4, y + h * 0.62);
+    ctx.bezierCurveTo(x + 12, y + h * 0.52, x - 6, y + h * 0.32, x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Объёмные вертикальные складки
+  const folds = 5;
+  for (let i = 0; i < folds; i++) {
+    const t = (i + 0.5) / folds;
+    const fx = x + w * t;
+    ctx.strokeStyle = i % 2 === 0
+      ? 'rgba(255,252,240,0.65)'
+      : 'rgba(145,112,65,0.32)';
+    ctx.lineWidth = i % 2 === 0 ? 3.5 : 2.8;
+    ctx.beginPath();
+    ctx.moveTo(fx, y + 4);
+    ctx.bezierCurveTo(
+      fx + (flip ? -4 : 4), y + h * 0.35,
+      fx + (flip ? 5 : -5), y + h * 0.62,
+      fx + (flip ? -3 : 3), y + h - 4
+    );
+    ctx.stroke();
+  }
+
+  // Подхват (перевязь) на уровне ~58%
+  const tieY = y + h * 0.58;
+  const tieX = flip ? x + 6 : x + w - 6;
+  ctx.strokeStyle = '#c99b52';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(tieX - (flip ? 2 : -2), tieY - 3);
+  ctx.quadraticCurveTo(tieX + (flip ? 8 : -8), tieY + 2, tieX - (flip ? 2 : -2), tieY + 7);
+  ctx.stroke();
+
+  // Кисть подхвата
+  ctx.fillStyle = '#e2b86a';
+  ctx.beginPath();
+  ctx.ellipse(tieX + (flip ? 2 : -2), tieY + 18, 4.5, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,85,30,0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(tieX + (flip ? 2 : -2), tieY + 8);
+  ctx.lineTo(tieX + (flip ? 2 : -2), tieY + 28);
+  ctx.stroke();
+
+  // Кольца на карнизе
+  for (let r = 0; r < 4; r++) {
+    const rx = x + 6 + (w - 12) * (r / 3);
+    ctx.fillStyle = '#8a6a42';
+    ctx.beginPath();
+    ctx.arc(rx, y - 2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
 }
 
 function drawSillFlower(x, y, colMain, colLight) {
   // Горшочек
   ctx.fillStyle = '#c9764a';
   ctx.beginPath();
-  ctx.moveTo(x - 9, y - 12);
-  ctx.lineTo(x + 9, y - 12);
-  ctx.lineTo(x + 7, y + 2);
-  ctx.lineTo(x - 7, y + 2);
+  ctx.moveTo(x - 8, y - 11);
+  ctx.lineTo(x + 8, y - 11);
+  ctx.lineTo(x + 6, y + 2);
+  ctx.lineTo(x - 6, y + 2);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#b06138';
-  ctx.fillRect(x - 10, y - 14, 20, 4);
+  ctx.fillRect(x - 9, y - 13, 18, 3.5);
 
   // Листья
   ctx.fillStyle = '#3c8c46';
-  ctx.beginPath(); ctx.ellipse(x - 7, y - 19, 5, 8, -0.6, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(x + 7, y - 19, 5, 8, 0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - 6, y - 18, 4.5, 7.5, -0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 6, y - 18, 4.5, 7.5, 0.6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#4da658';
-  ctx.beginPath(); ctx.ellipse(x, y - 23, 5, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x, y - 22, 4.5, 8, 0, 0, Math.PI * 2); ctx.fill();
 
   // Цветок
   ctx.fillStyle = colMain;
-  ctx.beginPath(); ctx.arc(x, y - 32, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y - 30, 6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = colLight;
-  ctx.beginPath(); ctx.arc(x - 2, y - 34, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 1.8, y - 32, 2.8, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffe78a';
-  ctx.beginPath(); ctx.arc(x, y - 32, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y - 30, 2, 0, Math.PI * 2); ctx.fill();
 }
 
-function drawWardrobe() {
-  // Шкаф с одеждой (4 на схеме): бежево-коричневый, 2 глухие двери, без стекла и зеркал
-  const x = 36, y = 188, w = 176, h = 236;
-
-  // Тень на полу/стене
-  ctx.fillStyle = 'rgba(0,0,0,0.24)';
-  ctx.fillRect(x + 6, y + h - 6, w + 10, 16);
-
-  // Боковая грань (для 3/4 объёма)
-  ctx.fillStyle = '#9c8160';
-  ctx.beginPath();
-  ctx.moveTo(x + w, y + 6);
-  ctx.lineTo(x + w + 14, y - 10);
-  ctx.lineTo(x + w + 14, y + h - 12);
-  ctx.lineTo(x + w, y + h);
-  ctx.closePath();
-  ctx.fill();
-
-  // Верхняя плоскость шкафа (вид полусверху)
-  ctx.fillStyle = '#cdb393';
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x + w, y);
-  ctx.lineTo(x + w + 14, y - 14);
-  ctx.lineTo(x + 12, y - 14);
-  ctx.closePath();
-  ctx.fill();
-
-  // Передняя часть (основной корпус)
-  const wg = ctx.createLinearGradient(x, y, x + w, y + h);
-  wg.addColorStop(0, '#c4a684');
-  wg.addColorStop(1, '#ad8d69');
-  ctx.fillStyle = wg;
-  ctx.fillRect(x, y, w, h);
-
-  // Цоколь внизу
-  ctx.fillStyle = '#8c7050';
-  ctx.fillRect(x, y + h - 18, w, 18);
-
-  // Две глухие дверцы (без зеркал и стекла)
-  const doorW = w / 2 - 6;
-  // Левая дверца
-  ctx.fillStyle = '#ba9a75';
-  ctx.fillRect(x + 6, y + 8, doorW, h - 34);
-  ctx.strokeStyle = '#8c6f4d';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x + 14, y + 18, doorW - 16, h - 54);
-
-  // Правая дверца
-  ctx.fillStyle = '#ba9a75';
-  ctx.fillRect(x + w / 2 + 1, y + 8, doorW, h - 34);
-  ctx.strokeRect(x + w / 2 + 9, y + 18, doorW - 16, h - 54);
-
-  // Щель между дверцами
-  ctx.strokeStyle = '#6e5438';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x + w / 2 + 0.5, y + 6);
-  ctx.lineTo(x + w / 2 + 0.5, y + h - 18);
-  ctx.stroke();
-
-  // Ручки дверец
-  ctx.fillStyle = '#e8d7b7';
-  roundRect(x + w / 2 - 11, y + h * 0.48, 5, 22, 2.5); ctx.fill();
-  roundRect(x + w / 2 + 6, y + h * 0.48, 5, 22, 2.5); ctx.fill();
-
-  // Сверху на шкафу — коробка/плед (деталь)
-  ctx.fillStyle = '#d8cfc2';
-  roundRect(x + 115, y - 26, 42, 14, 3); ctx.fill();
-  ctx.fillStyle = '#b86d6d';
-  ctx.fillRect(x + 128, y - 26, 6, 14);
-}
-
-function drawDressingTable() {
-  // Туалетный столик (3 на схеме): серый, с ящиками снизу, зеркало на столе
-  const tx = 258, ty = 478, tw = 156;
+// --- 3. СЕРЫЙ КНИЖНЫЙ СТОЛИК С ЗЕРКАЛОМ СПРАВА (#3) ---
+function drawDressingTableRight() {
+  const tx = 296, ty = 444, tw = 138;
 
   // Тень на полу
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.beginPath();
-  ctx.ellipse(tx + tw/2, 642, tw/2 + 12, 16, 0, 0, Math.PI * 2);
+  ctx.ellipse(tx + tw / 2, 644, tw / 2 + 10, 15, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Ножки/тумба столика
-  const bodyTop = ty + 44, bodyBot = 638;
-  const fg = ctx.createLinearGradient(tx, bodyTop, tx + tw, bodyBot);
-  fg.addColorStop(0, '#8a8e94');
-  fg.addColorStop(1, '#70747a');
-  ctx.fillStyle = fg;
-  ctx.fillRect(tx, bodyTop, tw, bodyBot - bodyTop);
+  const bodyTop = ty + 32, bodyBot = 638;
 
-  // Боковая грань справа (объём)
+  // Боковая грань справа
   ctx.fillStyle = '#5d6167';
   ctx.beginPath();
   ctx.moveTo(tx + tw, bodyTop);
-  ctx.lineTo(tx + tw + 12, bodyTop - 10);
-  ctx.lineTo(tx + tw + 12, bodyBot - 12);
+  ctx.lineTo(tx + tw + 11, bodyTop - 9);
+  ctx.lineTo(tx + tw + 11, bodyBot - 10);
   ctx.lineTo(tx + tw, bodyBot);
   ctx.closePath();
   ctx.fill();
 
+  // Корпус (серый)
+  const fg = ctx.createLinearGradient(tx, bodyTop, tx + tw, bodyBot);
+  fg.addColorStop(0, '#94989f');
+  fg.addColorStop(1, '#73777e');
+  ctx.fillStyle = fg;
+  ctx.fillRect(tx, bodyTop, tw, bodyBot - bodyTop);
+
   // Столешница (верхняя плоскость)
-  const topG = ctx.createLinearGradient(tx, ty, tx, ty + 44);
-  topG.addColorStop(0, '#b0b4ba');
-  topG.addColorStop(1, '#969aa0');
+  const topG = ctx.createLinearGradient(tx, ty, tx, ty + 34);
+  topG.addColorStop(0, '#b6bac0');
+  topG.addColorStop(1, '#989ca3');
   ctx.fillStyle = topG;
   ctx.beginPath();
-  ctx.moveTo(tx - 4, ty + 30);
-  ctx.lineTo(tx + 10, ty);
-  ctx.lineTo(tx + tw + 16, ty);
-  ctx.lineTo(tx + tw + 4, ty + 30);
+  ctx.moveTo(tx - 4, ty + 26);
+  ctx.lineTo(tx + 8, ty);
+  ctx.lineTo(tx + tw + 14, ty);
+  ctx.lineTo(tx + tw + 4, ty + 26);
   ctx.closePath();
   ctx.fill();
 
   // Передняя кромка столешницы
-  ctx.fillStyle = '#9fa3a9';
-  ctx.fillRect(tx - 4, ty + 30, tw + 8, 14);
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillStyle = '#a4a8af';
+  ctx.fillRect(tx - 4, ty + 26, tw + 8, 12);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(tx - 4, ty + 30); ctx.lineTo(tx + tw + 4, ty + 30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx - 4, ty + 26); ctx.lineTo(tx + tw + 4, ty + 26); ctx.stroke();
 
-  // 3 ящика с ручками
+  // 3 ящика
   const drawerH = (bodyBot - bodyTop - 8) / 3;
   for (let i = 0; i < 3; i++) {
     const dy = bodyTop + 4 + i * drawerH;
-    ctx.strokeStyle = '#54585e';
+    ctx.strokeStyle = '#555960';
     ctx.lineWidth = 2;
     ctx.strokeRect(tx + 6, dy + 4, tw - 12, drawerH - 8);
-    // Ручка
-    ctx.fillStyle = '#d4d8dd';
-    roundRect(tx + tw/2 - 14, dy + drawerH/2 - 2, 28, 5, 2.5);
+    ctx.fillStyle = '#d8dce0';
+    roundRect(tx + tw / 2 - 14, dy + drawerH / 2 - 2, 28, 5, 2.5);
     ctx.fill();
   }
 
-  // --- Зеркало на столе (овальное/фигурное в серо-золотистой раме) ---
-  const mx = tx + tw/2 + 2;
-  const my = ty - 76;
-  // Подставка зеркала
+  // --- Овальное зеркало на столике ---
+  const mx = tx + tw / 2 + 2;
+  const my = ty - 82;
+
+  // Подставка
   ctx.fillStyle = '#6d7177';
-  ctx.fillRect(mx - 5, my + 110, 10, 32);
-  ctx.beginPath(); ctx.ellipse(mx, ty + 28, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(mx - 5, my + 108, 10, 28);
+  ctx.beginPath();
+  ctx.ellipse(mx, ty + 24, 20, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
 
   // Рама зеркала
   ctx.save();
@@ -1586,86 +1649,90 @@ function drawDressingTable() {
   ctx.shadowBlur = 10;
   ctx.fillStyle = '#9b9fa6';
   ctx.beginPath();
-  ctx.ellipse(mx, my + 58, 48, 62, 0, 0, Math.PI * 2);
+  ctx.ellipse(mx, my + 56, 44, 58, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // Зеркальное полотно (тёплый отблеск 17:00)
-  const mirrorG = ctx.createLinearGradient(mx - 35, my + 10, mx + 35, my + 110);
-  mirrorG.addColorStop(0, '#ffe8c2');
-  mirrorG.addColorStop(0.45, '#d8e2ea');
-  mirrorG.addColorStop(1, '#b4c6d4');
+  // Зеркальное полотно
+  const mirrorG = ctx.createLinearGradient(mx - 30, my + 10, mx + 30, my + 105);
+  mirrorG.addColorStop(0, '#f5f8fa');
+  mirrorG.addColorStop(0.5, '#d7e4ec');
+  mirrorG.addColorStop(1, '#b4c8d6');
   ctx.fillStyle = mirrorG;
   ctx.beginPath();
-  ctx.ellipse(mx, my + 58, 40, 54, 0, 0, Math.PI * 2);
+  ctx.ellipse(mx, my + 56, 36, 50, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Блик на зеркале
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.beginPath();
-  ctx.ellipse(mx - 14, my + 38, 12, 26, 0.45, 0, Math.PI * 2);
+  ctx.ellipse(mx - 12, my + 38, 10, 23, 0.45, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Предметы на столешнице ---
-  // 1. Шкатулка для украшений
-  ctx.fillStyle = '#8e5e6b';
-  roundRect(tx + 14, ty + 12, 30, 18, 3); ctx.fill();
-  ctx.fillStyle = '#c48b99';
-  ctx.fillRect(tx + 14, ty + 12, 30, 5);
-  ctx.fillStyle = '#f0d58a';
-  ctx.beginPath(); ctx.arc(tx + 29, ty + 21, 2.5, 0, Math.PI * 2); ctx.fill();
-
-  // 2. Духи / флакон
-  ctx.fillStyle = '#f2d7df';
-  roundRect(tx + 52, ty + 14, 12, 16, 3); ctx.fill();
-  ctx.fillStyle = '#e6c466';
-  ctx.fillRect(tx + 55, ty + 9, 6, 5);
-  // Второй флакон
-  ctx.fillStyle = '#c9e6f2';
-  roundRect(tx + 68, ty + 17, 9, 13, 2.5); ctx.fill();
-
-  // 3. Косметика/помада и кисть
-  ctx.fillStyle = '#d46c7a';
-  roundRect(tx + 122, ty + 15, 6, 14, 2); ctx.fill();
-  ctx.fillStyle = '#26292e';
-  ctx.fillRect(tx + 122, ty + 15, 6, 6);
-
-  // 4. Стопка книг/блокнот
-  ctx.fillStyle = '#e6dfd2';
-  roundRect(tx + 86, ty + 20, 24, 7, 2); ctx.fill();
+  // --- Книги и предметы на столешнице ---
+  // Стопка книг (слева на столике)
+  ctx.fillStyle = '#d8cfc0';
+  roundRect(tx + 10, ty + 14, 30, 8, 2); ctx.fill();
   ctx.fillStyle = '#6f9fc4';
-  roundRect(tx + 88, ty + 14, 22, 6, 2); ctx.fill();
+  roundRect(tx + 12, ty + 8, 28, 7, 2); ctx.fill();
+  ctx.fillStyle = '#c45c66';
+  roundRect(tx + 8, ty + 2, 26, 7, 2); ctx.fill();
+  // Закладка у верхней книги
+  ctx.fillStyle = '#f0d48c';
+  ctx.fillRect(tx + 26, ty + 2, 3, 10);
+
+  // Шкатулка для украшений
+  ctx.fillStyle = '#8e5e6b';
+  roundRect(tx + 50, ty + 10, 26, 16, 3); ctx.fill();
+  ctx.fillStyle = '#c48b99';
+  ctx.fillRect(tx + 50, ty + 10, 26, 4);
+  ctx.fillStyle = '#f0d58a';
+  ctx.beginPath(); ctx.arc(tx + 63, ty + 18, 2.2, 0, Math.PI * 2); ctx.fill();
+
+  // Духи / флаконы
+  ctx.fillStyle = '#f2d7df';
+  roundRect(tx + 84, ty + 11, 11, 15, 3); ctx.fill();
+  ctx.fillStyle = '#e6c466';
+  ctx.fillRect(tx + 87, ty + 6, 5, 5);
+
+  ctx.fillStyle = '#c9e6f2';
+  roundRect(tx + 99, ty + 13, 8, 12, 2.5); ctx.fill();
+
+  // Помада / кисточка
+  ctx.fillStyle = '#d46c7a';
+  roundRect(tx + 114, ty + 11, 5.5, 13, 2); ctx.fill();
+  ctx.fillStyle = '#26292e';
+  ctx.fillRect(tx + 114, ty + 11, 5.5, 5.5);
 
   // Пуфик перед столиком
   ctx.fillStyle = 'rgba(0,0,0,0.2)';
-  ctx.beginPath(); ctx.ellipse(tx + 52, 678, 32, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(tx + 52, 680, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#9c7a98';
-  roundRect(tx + 22, 654, 60, 20, 10); ctx.fill();
+  roundRect(tx + 24, 656, 56, 19, 9); ctx.fill();
   ctx.fillStyle = '#b38cb0';
-  ctx.beginPath(); ctx.ellipse(tx + 52, 654, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(tx + 52, 656, 28, 8.5, 0, 0, Math.PI * 2); ctx.fill();
 }
 
-// Девушка стоит в центре (чиби, полный рост, 3/4)
+// --- 4. ДЕВУШКА В ЦЕНТРЕ КОМНАТЫ ---
 function drawStandingGirl(cx, feetY) {
   const bob = Math.sin(state.t * 0.0025) * 1.8;
   const y = feetY + bob;
 
-  // Мягкая тень на полу/ковре
+  // Тень на ковре
   ctx.fillStyle = 'rgba(20,15,8,0.30)';
   ctx.beginPath();
   ctx.ellipse(cx, feetY + 20, 34, 11, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Ножки (в тёмных колготках/лёгком загаре) и туфельки
+  // Ножки и туфельки
   ctx.fillStyle = '#f5dfcf';
   roundRect(cx - 12, y + 96, 9, 34, 4); ctx.fill();
   roundRect(cx + 3, y + 96, 9, 34, 4); ctx.fill();
-  // Туфельки
   ctx.fillStyle = '#26282d';
   ctx.beginPath(); ctx.ellipse(cx - 9, y + 132, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.ellipse(cx + 9, y + 132, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Тёмная юбка/шортики
+  // Тёмная юбка
   ctx.fillStyle = '#252830';
   ctx.beginPath();
   ctx.moveTo(cx - 24, y + 74);
@@ -1674,403 +1741,15 @@ function drawStandingGirl(cx, feetY) {
   ctx.lineTo(cx - 29, y + 108);
   ctx.closePath();
   ctx.fill();
-  // Складки юбки
   ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(cx - 10, y + 76); ctx.lineTo(cx - 14, y + 106); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx + 10, y + 76); ctx.lineTo(cx + 14, y + 106); ctx.stroke();
 
-  // Чёрная водолазка (как на фото 2)
+  // Чёрная водолазка
   ctx.fillStyle = '#1d2025';
   roundRect(cx - 25, y + 26, 50, 54, 14); ctx.fill();
-  // Рукава
   roundRect(cx - 34, y + 32, 14, 44, 7); ctx.fill();
   roundRect(cx + 20, y + 32, 14, 44, 7); ctx.fill();
-  // Кисти рук
   ctx.fillStyle = '#fceee6';
-  ctx.beginPath(); ctx.arc(cx - 27, y + 78, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 27, y + 78, 6, 0, Math.PI * 2); ctx.fill();
-
-  // Кулон/бусины на груди
-  ctx.fillStyle = '#e8dfc8';
-  ctx.beginPath(); ctx.arc(cx - 3, y + 44, 2.8, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 3, y + 47, 3.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#b9c7d4';
-  ctx.beginPath(); ctx.arc(cx + 1, y + 53, 3, 0, Math.PI * 2); ctx.fill();
-
-  // --- Сумка на поясе (справа на бедре) ---
-  drawBeltBag(cx + 28, y + 82);
-
-  // --- Длинные волнистые платиновые волосы (задний слой) ---
-  ctx.fillStyle = '#dfd9ca';
-  ctx.beginPath();
-  ctx.ellipse(cx, y - 6, 40, 42, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Локоны, спускающиеся ниже плеч
-  ctx.fillStyle = '#eae5d8';
-  ctx.beginPath(); ctx.ellipse(cx - 28, y + 18, 14, 32, 0.15, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx + 28, y + 18, 14, 32, -0.15, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx - 24, y + 46, 11, 22, 0.2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx + 24, y + 46, 11, 22, -0.2, 0, Math.PI * 2); ctx.fill();
-
-  // --- Голова / лицо (чиби) ---
-  ctx.fillStyle = '#fceee6';
-  ctx.beginPath();
-  ctx.ellipse(cx, y - 4, 28, 26, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Чёлка платиновая
-  ctx.fillStyle = '#eee9dc';
-  ctx.beginPath();
-  ctx.moveTo(cx - 29, y - 10);
-  ctx.quadraticCurveTo(cx - 14, y - 42, cx + 5, y - 36);
-  ctx.quadraticCurveTo(cx + 24, y - 30, cx + 29, y - 6);
-  ctx.quadraticCurveTo(cx + 14, y - 20, cx - 2, y - 18);
-  ctx.quadraticCurveTo(cx - 16, y - 16, cx - 29, y - 10);
-  ctx.fill();
-
-  // Блик/пряди в волосах
-  ctx.strokeStyle = 'rgba(175,165,145,0.5)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - 18, y - 26);
-  ctx.quadraticCurveTo(cx, y - 32, cx + 17, y - 24);
-  ctx.stroke();
-
-  // Глаза (карие/тёмные, с ресничками)
-  ctx.fillStyle = '#3b2b26';
-  ctx.beginPath(); ctx.ellipse(cx - 11, y - 2, 4.8, 5.8, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx + 11, y - 2, 4.8, 5.8, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(cx - 12.5, y - 4, 1.7, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 9.5, y - 4, 1.7, 0, Math.PI * 2); ctx.fill();
-  // Стрелки
-  ctx.strokeStyle = '#2b1e1a';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(cx - 16, y - 4); ctx.lineTo(cx - 13, y - 7); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx + 16, y - 4); ctx.lineTo(cx + 13, y - 7); ctx.stroke();
-
-  // Румянец
-  ctx.fillStyle = 'rgba(255,165,155,0.28)';
-  ctx.beginPath(); ctx.ellipse(cx - 17, y + 6, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx + 17, y + 6, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Терракотовые губы
-  ctx.fillStyle = '#b85c58';
-  ctx.beginPath(); ctx.ellipse(cx, y + 9, 5.8, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#8f3f3c';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(cx - 4, y + 9); ctx.lineTo(cx + 4, y + 9); ctx.stroke();
-
-  // Золотые серёжки (видны по бокам)
-  ctx.fillStyle = '#e6c466';
-  ctx.beginPath(); ctx.arc(cx - 27, y + 5, 2.2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 27, y + 5, 2.2, 0, Math.PI * 2); ctx.fill();
-}
-
-function drawBeltBag(x, y) {
-  const canView = state.bookTaken && !state.bagViewed;
-  ctx.save();
-
-  // Ремешок
-  ctx.strokeStyle = '#6d431f';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(x - 14, y - 14);
-  ctx.quadraticCurveTo(x, y - 4, x + 14, y - 14);
-  ctx.stroke();
-
-  // Свечение, если есть предмет и ещё не смотрели
-  if (state.bookTaken && !state.bagViewed) {
-    const glow = 0.65 + 0.35 * Math.sin(state.t * 0.008);
-    ctx.shadowColor = '#ffd76b';
-    ctx.shadowBlur = 16 * glow;
-  }
-
-  const g = ctx.createLinearGradient(x - 18, y - 10, x + 18, y + 16);
-  g.addColorStop(0, '#cf9050');
-  g.addColorStop(1, '#a86b33');
-  ctx.fillStyle = g;
-  roundRect(x - 17, y - 10, 34, 26, 7);
-  ctx.fill();
-
-  // Клапан
-  ctx.fillStyle = '#8f5725';
-  roundRect(x - 17, y - 10, 34, 11, {tl:7, tr:7, br:3, bl:3});
-  ctx.fill();
-
-  // Пряжка
-  ctx.fillStyle = '#f1d38a';
-  ctx.beginPath(); ctx.arc(x, y + 2, 3.2, 0, Math.PI * 2); ctx.fill();
-
-  ctx.restore();
-}
-
-function drawEveningSunlight() {
-  ctx.save();
-
-  // Тёплый диагональный луч от окна (справа-сверху) влево-вниз
-  const beamG = ctx.createLinearGradient(395, 160, 110, 680);
-  beamG.addColorStop(0, 'rgba(255,225,145,0.34)');
-  beamG.addColorStop(0.5, 'rgba(255,205,115,0.16)');
-  beamG.addColorStop(1, 'rgba(255,195,100,0)');
-
-  ctx.fillStyle = beamG;
-  ctx.beginPath();
-  ctx.moveTo(268, 130);
-  ctx.lineTo(396, 130);
-  ctx.lineTo(280, 740);
-  ctx.lineTo(65, 740);
-  ctx.closePath();
-  ctx.fill();
-
-  // Второй, более узкий яркий луч
-  ctx.fillStyle = 'rgba(255,235,170,0.16)';
-  ctx.beginPath();
-  ctx.moveTo(295, 145);
-  ctx.lineTo(370, 145);
-  ctx.lineTo(225, 730);
-  ctx.lineTo(120, 730);
-  ctx.closePath();
-  ctx.fill();
-
-  // Плавающие золотистые пылинки в луче
-  dustMotes.forEach((m, i) => {
-    const yy = m.y + Math.sin(state.t * 0.0012 + m.phase) * 8;
-    const xx = m.x + Math.cos(state.t * 0.0009 + m.phase) * 6;
-    const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(state.t * 0.003 + i));
-    ctx.fillStyle = `rgba(255,242,190,${alpha})`;
-    ctx.beginPath();
-    ctx.arc(xx, yy, m.r, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Общая тёплая засветка со стороны окна
-  const glow = ctx.createRadialGradient(390, 220, 15, 330, 320, 420);
-  glow.addColorStop(0, 'rgba(255,238,185,0.26)');
-  glow.addColorStop(0.55, 'rgba(255,215,135,0.08)');
-  glow.addColorStop(1, 'rgba(255,210,120,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.restore();
-}
-
-// ============================================================
-//  UI: СТРЕЛКИ ПЕРЕХОДА, ОБЛАКО МЫСЛЕЙ, ИНВЕНТАРЬ
-// ============================================================
-
-function drawNavArrows() {
-  const pulse = 0.65 + 0.35 * Math.sin(state.t * 0.005);
-
-  // В части 1: стрелка-вкладка справа
-  if (state.scene === 0) {
-    ctx.save();
-    ctx.shadowColor = '#ffe694';
-    ctx.shadowBlur = 14 * pulse;
-    const ag = ctx.createLinearGradient(W - 42, 0, W, 0);
-    ag.addColorStop(0, 'rgba(255,230,140,0.15)');
-    ag.addColorStop(1, `rgba(255,226,130,${0.78 * pulse})`);
-    ctx.fillStyle = ag;
-    roundRect(W - 40, 336, 40, 162, {tl:18, tr:0, br:0, bl:18});
-    ctx.fill();
-    ctx.restore();
-
-    // Стрелка →
-    ctx.fillStyle = '#fff9e0';
-    ctx.beginPath();
-    ctx.moveTo(W - 24, 404);
-    ctx.lineTo(W - 11, 417);
-    ctx.lineTo(W - 24, 430);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // В части 2: стрелка-вкладка слева для возврата
-  if (state.scene === 1) {
-    ctx.save();
-    ctx.shadowColor = '#ffe694';
-    ctx.shadowBlur = 12 * pulse;
-    const ag = ctx.createLinearGradient(0, 0, 38, 0);
-    ag.addColorStop(0, `rgba(255,226,130,${0.72 * pulse})`);
-    ag.addColorStop(1, 'rgba(255,230,140,0.12)');
-    ctx.fillStyle = ag;
-    roundRect(0, 340, 38, 150, {tl:0, tr:16, br:16, bl:0});
-    ctx.fill();
-    ctx.restore();
-
-    // Стрелка ←
-    ctx.fillStyle = '#fff9e0';
-    ctx.beginPath();
-    ctx.moveTo(24, 404);
-    ctx.lineTo(11, 417);
-    ctx.lineTo(24, 430);
-    ctx.closePath();
-    ctx.fill();
-  }
-}
-
-function drawThought() {
-  if (!state.thought) return;
-  const t = state.thought;
-  t.timer -= 16.6;
-  if (t.timer <= 0) { state.thought = null; return; }
-
-  const alpha = Math.min(1, t.timer / 400);
-  const cx = W / 2;
-  const cy = 318;
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-
-  ctx.fillStyle = 'rgba(255,255,255,0.96)';
-  ctx.shadowColor = 'rgba(0,0,0,0.22)';
-  ctx.shadowBlur = 10;
-  const bw = 228, bh = 58;
-  roundRect(cx - bw/2, cy - bh/2, bw, bh, 22);
-  ctx.fill();
-
-  // Пузырьки к голове
-  ctx.beginPath(); ctx.arc(cx - 18, cy + bh/2 + 10, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx - 26, cy + bh/2 + 22, 3.8, 0, Math.PI * 2); ctx.fill();
-
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#3b3330';
-  ctx.font = '600 14.5px Nunito, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  wrapText(t.text, cx, cy, bw - 26, 20);
-
-  ctx.restore();
-}
-
-function drawInventoryModal() {
-  if (!state.inventoryOpen) return;
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.fillRect(0, 0, W, H);
-
-  // Bottom sheet
-  const bw = 320, bh = 190;
-  const bx = (W - bw) / 2, by = H - bh - 90;
-  ctx.shadowColor = 'rgba(0,0,0,0.4)';
-  ctx.shadowBlur = 20;
-  ctx.fillStyle = '#f9f7f2';
-  roundRect(bx, by, bw, bh, 22);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  ctx.fillStyle = '#3b3330';
-  ctx.font = '700 16px Nunito, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Сумка на поясе', W / 2, by + 30);
-
-  // Иконка книги внутри сумки
-  if (state.bookTaken) {
-    ctx.save();
-    ctx.translate(W / 2 - 28, by + 96);
-    ctx.shadowColor = '#ffd76b';
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = specialBook.color;
-    roundRect(0, -44, 26, 58, 4);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.fillRect(4, -38, 3, 46);
-    ctx.fillStyle = 'rgba(255,235,160,0.75)';
-    ctx.fillRect(4, -32, 18, 4);
-    ctx.restore();
-
-    ctx.fillStyle = '#2c2623';
-    ctx.font = '600 14px Nunito, system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('«Та самая книга»', W / 2 - 68, by + 96);
-  }
-
-  ctx.fillStyle = 'rgba(60,55,50,0.65)';
-  ctx.font = '500 12.5px Nunito, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Нажми в любом месте, чтобы закрыть', W / 2, by + bh - 16);
-
-  ctx.restore();
-}
-
-function wrapText(text, cx, cy, maxW, lineH) {
-  const words = text.split(' ');
-  let line = '', lines = [];
-  for (const w of words) {
-    const test = line ? line + ' ' + w : w;
-    if (ctx.measureText(test).width > maxW && line) {
-      lines.push(line); line = w;
-    } else line = test;
-  }
-  if (line) lines.push(line);
-  const startY = cy - ((lines.length - 1) * lineH) / 2;
-  lines.forEach((l, i) => ctx.fillText(l, cx, startY + i * lineH));
-}
-
-function roundRect(x, y, w, h, r) {
-  if (typeof r === 'number') r = {tl:r, tr:r, br:r, bl:r};
-  ctx.beginPath();
-  ctx.moveTo(x + r.tl, y);
-  ctx.lineTo(x + w - r.tr, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r.tr);
-  ctx.lineTo(x + w, y + h - r.br);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
-  ctx.lineTo(x + r.bl, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r.bl);
-  ctx.lineTo(x, y + r.tl);
-  ctx.quadraticCurveTo(x, y, x + r.tl, y);
-  ctx.closePath();
-}
-
-// ============================================================
-//  ПЛАВНЫЙ ПЕРЕХОД МЕЖДУ ЧАСТЯМИ КОМНАТЫ
-// ============================================================
-
-function loop(now) {
-  state.t = now;
-  ctx.clearRect(0, 0, W, H);
-
-  // Обновляем transition
-  if (state.scene !== state.targetScene) {
-    const dir = state.targetScene > state.scene ? 1 : -1;
-    state.transition += 0.09 * dir;
-    if (state.transition >= 1) {
-      state.transition = 0;
-      state.scene = state.targetScene;
-    } else if (state.transition <= 0) {
-      state.transition = 0;
-      state.scene = state.targetScene;
-    }
-  }
-
-  if (state.transition === 0) {
-    // Обычный рендер одной сцены
-    if (state.scene === 0) drawRoomA();
-    else drawRoomB();
-  } else {
-    // Сдвиг: если идём 0 -> 1, то 0 уезжает влево, 1 приезжает справа
-    const p = state.transition;
-    ctx.save();
-    ctx.translate(-W * p, 0);
-    drawRoomA();
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(W * (1 - p), 0);
-    drawRoomB();
-    ctx.restore();
-  }
-
-  drawNavArrows();
-  drawThought();
-  drawInventoryModal();
-
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-setTimeout(() => { hint.style.opacity = '0'; }, 7000);
-</script>
-</body>
-</html>
+  ctx.begin
