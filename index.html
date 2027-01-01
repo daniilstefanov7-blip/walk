@@ -65,7 +65,7 @@ function tap(x,y){
     if(x<42&&y>330&&y<510){go(0);return}
     if(x>0&&x<92&&y>28&&y<598){S.outfitSeen=true;S.outfitMenu=true;vib(10);return}
     if(x>355&&x<448&&y>275&&y<465){S.hairSeen=true;S.hairMenu=true;vib(10);return}
-    if(x>210&&x<310&&y>118&&y<215){if(!S.sunSeen){S.sunSeen=true;vib(10)}think('хм возможно у меня в книге другой стих',3400);return}
+    if(x>210&&x<310&&y>118&&y<215){if(!S.sunSeen){S.sunSeen=true;vib(10)}think('Я бы не отказалась узнать все вариации стиха',3400);return}
   }
 }
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();ps={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}});
@@ -167,194 +167,327 @@ function drawBedLetter(){
   ctx.restore();
 }
 
+// === ФИКСИРОВАННАЯ МОДЕЛЬ ГЕРОИНИ (2.5D ОБЪЁМ, СВЯЗАННЫЕ НОГИ/ОБУВЬ/РУКИ/ПЛАТЬЯ/ПРИЧЁСКИ) ===
 function drawStandGirl(cx,fy){
-  const H0=fy-346,cyh=H0+48;
-  ctx.fillStyle='rgba(8,5,2,.4)';ctx.beginPath();ctx.ellipse(cx,fy+4,44,12,0,0,6.28);ctx.fill();
-  ctx.fillStyle='rgba(8,5,2,.18)';ctx.beginPath();ctx.ellipse(cx,fy+4,68,19,0,0,6.28);ctx.fill();
+  const bob=Math.sin(S.t*.002)*1.2;
+  const y=fy+bob;
+  // Ключевые уровни (сверху вниз от y=620)
+  const headY=y-330;      // центр головы ~290
+  const neckY=y-298;      // основание шеи
+  const shY=y-284;        // плечи
+  const chestY=y-252;     // грудь
+  const waistY=y-216;     // талия
+  const hipY=y-178;       // бёдра
+  const kneeY=y-104;      // колени
+  const ankleY=y-16;      // щиколотки (обувь заканчивается ровно на y)
 
+  // 1. Контактная тень на полу
+  ctx.fillStyle='rgba(8,4,1,.42)';ctx.beginPath();ctx.ellipse(cx,y+2,42,10,0,0,6.28);ctx.fill();
+  ctx.fillStyle='rgba(8,4,1,.22)';ctx.beginPath();ctx.ellipse(cx,y+2,62,16,0,0,6.28);ctx.fill();
+
+  // 2. ЗАДНИЙ СЛОЙ ВОЛОС (зависит от причёски)
   if(S.hair===0){
-    ctx.fillStyle=lin(cx-34,cyh-20,cx+34,cyh+108,[0,'#bdb29b',.3,'#e6dfcf',.6,'#d7cebb',1,'#a79c85']);
-    ctx.beginPath();ctx.moveTo(cx-20,cyh-22);ctx.quadraticCurveTo(cx,cyh-30,cx+20,cyh-22);ctx.bezierCurveTo(cx+31,cyh-2,cx+33,cyh+52,cx+28,cyh+96);ctx.quadraticCurveTo(cx+24,cyh+110,cx+17,cyh+103);ctx.lineTo(cx-17,cyh+103);ctx.quadraticCurveTo(cx-24,cyh+110,cx-28,cyh+96);ctx.bezierCurveTo(cx-33,cyh+52,cx-31,cyh-2,cx-20,cyh-22);ctx.closePath();ctx.fill();
+    // До плеч с объёмом
+    ctx.fillStyle=lin(cx-36,headY-24,cx+36,neckY+32,[0,'#b8ad96',.3,'#e6dfcf',.6,'#d4cbb7',1,'#a39881']);
+    ctx.beginPath();ctx.moveTo(cx-22,headY-18);ctx.quadraticCurveTo(cx,headY-26,cx+22,headY-18);
+    ctx.bezierCurveTo(cx+32,headY+6,cx+34,neckY+8,cx+27,neckY+34);
+    ctx.quadraticCurveTo(cx+16,neckY+40,cx,neckY+36);ctx.quadraticCurveTo(cx-16,neckY+40,cx-27,neckY+34);
+    ctx.bezierCurveTo(cx-34,neckY+8,cx-32,headY+6,cx-22,headY-18);ctx.closePath();ctx.fill();
   }else if(S.hair===1){
-    ctx.fillStyle=lin(cx-44,cyh-20,cx+44,cyh+185,[0,'#b2a790',.25,'#dfd7c5',.5,'#f4efe2',.75,'#cfc6b3',1,'#9c917b']);
-    ctx.beginPath();ctx.moveTo(cx-22,cyh-22);ctx.quadraticCurveTo(cx,cyh-32,cx+22,cyh-22);ctx.bezierCurveTo(cx+40,cyh+10,cx+44,cyh+110,cx+34,cyh+175);ctx.quadraticCurveTo(cx+28,cyh+192,cx+18,cyh+182);ctx.lineTo(cx-18,cyh+182);ctx.quadraticCurveTo(cx-28,cyh+192,cx-34,cyh+175);ctx.bezierCurveTo(cx-44,cyh+110,cx-40,cyh+10,cx-22,cyh-22);ctx.closePath();ctx.fill();
+    // Длинные волнистые локоны до талии
+    ctx.fillStyle=lin(cx-42,headY-20,cx+42,waistY+25,[0,'#aca18a',.28,'#dcd4c2',.55,'#f0ebdd',.8,'#c8bfa9',1,'#968b75']);
+    ctx.beginPath();ctx.moveTo(cx-22,headY-18);ctx.quadraticCurveTo(cx,headY-26,cx+22,headY-18);
+    ctx.bezierCurveTo(cx+38,headY+25,cx+40,chestY+35,cx+30,waistY+26);
+    ctx.quadraticCurveTo(cx+22,waistY+38,cx+14,waistY+22);
+    ctx.lineTo(cx-14,waistY+22);
+    ctx.quadraticCurveTo(cx-22,waistY+38,cx-30,waistY+26);
+    ctx.bezierCurveTo(cx-40,chestY+35,cx-38,headY+25,cx-22,headY-18);ctx.closePath();ctx.fill();
   }else if(S.hair===2){
-    ctx.fillStyle=lin(cx-18,cyh-58,cx+18,cyh-8,[0,'#c7bca5',.4,'#f2ecdf',1,'#b5aa93']);
-    ctx.beginPath();ctx.ellipse(cx+4,cyh-34,15,18,-.15,0,6.28);ctx.fill();
-    ctx.beginPath();ctx.moveTo(cx+10,cyh-40);ctx.quadraticCurveTo(cx+34,cyh+10,cx+22,cyh+74);ctx.quadraticCurveTo(cx+15,cyh+86,cx+11,cyh+68);ctx.quadraticCurveTo(cx+18,cyh+20,cx+4,cyh-32);ctx.fill();
+    // Аккуратный высокий пучок + хвост за плечом
+    ctx.fillStyle=lin(cx-18,headY-44,cx+18,headY-8,[0,'#c2b7a0',.45,'#f0eadc',1,'#b0a58e']);
+    ctx.beginPath();ctx.ellipse(cx+2,headY-28,14,16,-.12,0,6.28);ctx.fill();
+    // Хвост плавно свисает сбоку
+    ctx.beginPath();ctx.moveTo(cx+10,headY-24);ctx.quadraticCurveTo(cx+28,headY+15,cx+21,neckY+22);
+    ctx.quadraticCurveTo(cx+14,neckY+30,cx+9,neckY+12);ctx.quadraticCurveTo(cx+14,headY+5,cx+2,headY-20);ctx.fill();
   }else{
-    ctx.fillStyle=lin(cx-32,cyh-24,cx+32,cyh+42,[0,'#bfb49d',.3,'#ebe4d4',.65,'#d3cab7',1,'#a79c86']);
-    ctx.beginPath();ctx.moveTo(cx-22,cyh-20);ctx.quadraticCurveTo(cx,cyh-30,cx+22,cyh-20);ctx.bezierCurveTo(cx+33,cyh-2,cx+33,cyh+24,cx+25,cyh+36);ctx.quadraticCurveTo(cx,cyh+42,cx-25,cyh+36);ctx.bezierCurveTo(cx-33,cyh+24,cx-33,cyh-2,cx-22,cyh-20);ctx.fill();
+    // Каре до подбородка
+    ctx.fillStyle=lin(cx-30,headY-22,cx+30,headY+34,[0,'#b8ad96',.3,'#e8e1d1',.65,'#d0c7b3',1,'#a39882']);
+    ctx.beginPath();ctx.moveTo(cx-22,headY-18);ctx.quadraticCurveTo(cx,headY-28,cx+22,headY-18);
+    ctx.bezierCurveTo(cx+32,headY+2,cx+32,headY+28,cx+24,headY+36);
+    ctx.quadraticCurveTo(cx,headY+40,cx-24,headY+36);
+    ctx.bezierCurveTo(cx-32,headY+28,cx-32,headY+2,cx-22,headY-18);ctx.fill();
   }
 
-  if(S.outfit==='white'){
+  // 3. НОГИ И ОБУВЬ (связаны с полом y)
+  const needBareLegs=(S.outfit==='black'||S.outfit==='red'||S.outfit==='blue'||S.outfit==='emerald');
+  if(needBareLegs){
     for(const s of [-1,1]){
-      const lx=cx+s*10.5;
-      ctx.fillStyle=lin(lx-8,H0+190,lx+8,H0+308,[0,'#fffdf9',.5,'#f5efe6',1,'#dfd6c8']);
-      ctx.beginPath();ctx.moveTo(lx-8,H0+190);ctx.lineTo(lx+8,H0+190);ctx.lineTo(lx+7.5,H0+302);ctx.lineTo(lx-7.5,H0+302);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#e78b9e';
-      ctx.beginPath();ctx.arc(lx-1,H0+225,2.8,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(lx-3,H0+222.5,1.1,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(lx+1,H0+222.5,1.1,0,6.28);ctx.fill();
-      ctx.beginPath();ctx.arc(lx+1.5,H0+262,2.8,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(lx-0.5,H0+259.5,1.1,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(lx+3.5,H0+259.5,1.1,0,6.28);ctx.fill();
-      ctx.fillStyle=lin(lx-9,fy-18,lx+9,fy,[0,'#fff8fb',.5,'#f7dce4',1,'#e3b4c2']);ctx.beginPath();ctx.ellipse(lx,fy-8,9.5,7.5,0,0,6.28);ctx.fill();
-      ctx.fillStyle='#e78b9e';ctx.beginPath();ctx.arc(lx,fy-11,2.2,0,6.28);ctx.fill();
+      const lx=cx+s*11;
+      ctx.fillStyle=lin(lx-6.5,0,lx+6.5,0,[0,'#cca99b',.32,'#f6e3d9',.68,'#e8cbc0',1,'#b39082']);
+      ctx.beginPath();ctx.moveTo(lx-7,hipY+4);ctx.quadraticCurveTo(lx-6,kneeY,lx-4.2,ankleY+4);ctx.lineTo(lx+4.2,ankleY+4);ctx.quadraticCurveTo(lx+6,kneeY,lx+7,hipY+4);ctx.closePath();ctx.fill();
+      // Колено
+      ctx.fillStyle='rgba(185,140,130,.28)';ctx.beginPath();ctx.ellipse(lx,kneeY,4,4.8,0,0,6.28);ctx.fill();
     }
-    ctx.fillStyle=lin(cx-28,H0+78,cx+28,H0+196,[0,'#ffffff',.45,'#f9f4ec',.8,'#e9e0d2',1,'#d7ccbc']);
-    ctx.beginPath();ctx.moveTo(cx-21,H0+80);ctx.quadraticCurveTo(cx-29,H0+128,cx-25,H0+198);ctx.lineTo(cx+25,H0+198);ctx.quadraticCurveTo(cx+29,H0+128,cx+21,H0+80);ctx.closePath();ctx.fill();
+    // Обувь для открытых ног
     for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*24-8,H0+84,cx+s*36+8,H0+182,[0,'#ffffff',.5,'#f5ede2',1,'#d8cebe']);
-      ctx.beginPath();ctx.moveTo(cx+s*20,H0+82);ctx.quadraticCurveTo(cx+s*37,H0+112,cx+s*35,H0+170);ctx.lineTo(cx+s*25,H0+174);ctx.quadraticCurveTo(cx+s*25,H0+130,cx+s*14,H0+94);ctx.fill();
-      ctx.fillStyle='#fae6dc';ctx.beginPath();ctx.ellipse(cx+s*30,H0+180,4.8,7.5,s*.12,0,6.28);ctx.fill();
+      const sx=cx+s*11;
+      if(S.outfit==='red'){
+        ctx.fillStyle=lin(sx-7,y-20,sx+7,y,[0,'#d42a36',.5,'#9e141e',1,'#690a11']);
+        ctx.beginPath();ctx.moveTo(sx-6,y-18);ctx.lineTo(sx+5,y-18);ctx.quadraticCurveTo(sx+8,y-8,sx+6,y-1);ctx.lineTo(sx-7,y);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#3a1a1e';ctx.fillRect(sx-2,y-3,3,3);
+      }else if(S.outfit==='blue'){
+        ctx.fillStyle='#fcfaf5';ctx.beginPath();ctx.ellipse(sx,y-5,7.5,4.5,0,0,6.28);ctx.fill();
+        ctx.strokeStyle='#d9d0c1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx-5,y-12);ctx.lineTo(sx+4,y-10);ctx.stroke();
+      }else if(S.outfit==='emerald'){
+        ctx.fillStyle=lin(sx-6,y-18,sx+6,y,[0,'#f0cf7a',.5,'#c99e46',1,'#8c6822']);
+        ctx.beginPath();ctx.moveTo(sx-5,y-16);ctx.lineTo(sx+5,y-16);ctx.lineTo(sx+6,y-2);ctx.lineTo(sx-6,y);ctx.closePath();ctx.fill();
+      }else{
+        // чёрные ботинки на каблуке
+        ctx.fillStyle=lin(sx-6.5,y-24,sx+6.5,y,[0,'#2c313a',.4,'#12151a',1,'#333842']);
+        ctx.beginPath();ctx.moveTo(sx-6,y-22);ctx.lineTo(sx+6,y-22);ctx.lineTo(sx+7,y-6);ctx.lineTo(sx+5,y);ctx.lineTo(sx-7,y);ctx.closePath();ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(sx-2,y-14,1.5,4.5,-.1,0,6.28);ctx.fill();
+      }
     }
-    function bp(bx0,by0,sc){ctx.save();ctx.translate(bx0,by0);ctx.scale(sc,sc);ctx.fillStyle='#e88096';ctx.beginPath();ctx.arc(-4,-4,2.2,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(4,-4,2.2,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(0,0,5.2,0,6.28);ctx.fill();ctx.fillStyle='#fce4ea';ctx.beginPath();ctx.ellipse(0,1.2,2.4,1.8,0,0,6.28);ctx.fill();ctx.fillStyle='#7a3b47';ctx.beginPath();ctx.arc(0,-.3,.9,0,6.28);ctx.fill();ctx.restore()}
-    bp(cx-10,H0+118,1.05);bp(cx+10,H0+142,.95);bp(cx-7,H0+168,.9);
-    ctx.strokeStyle='#d8cebe';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx-8,H0+82);ctx.lineTo(cx,H0+104);ctx.lineTo(cx+8,H0+82);ctx.stroke();
-    ctx.fillStyle='#e88096';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(cx,H0+108+i*24,1.8,0,6.28);ctx.fill()}
-  }else if(S.outfit==='black'){
+  }else if(S.outfit==='white'){
+    // Пижамные штаны + тапочки
     for(const s of [-1,1]){
-      const lx=cx+s*10.5;
-      ctx.fillStyle=lin(lx-6.5,0,lx+6.5,0,[0,'#d3b7ab',.38,'#fbf2ec',.75,'#ecd4c9',1,'#c2a193']);
-      ctx.beginPath();ctx.moveTo(lx-6.5,H0+226);ctx.quadraticCurveTo(lx-5.6,H0+265,lx-4,H0+306);ctx.lineTo(lx+4,H0+306);ctx.quadraticCurveTo(lx+5.6,H0+265,lx+6.5,H0+226);ctx.closePath();ctx.fill();
-      const sx=cx+s*10.5,by=fy;
-      ctx.fillStyle=lin(sx-7,by-34,sx+7,by,[0,'#242830',.4,'#0e1013',1,'#2d313a']);
-      ctx.beginPath();ctx.moveTo(sx-7,by-34);ctx.lineTo(sx+7,by-34);ctx.quadraticCurveTo(sx+8,by-16,sx+8,by-5);ctx.lineTo(sx+s*3.5+4.5,by);ctx.lineTo(sx+s*3.5-7.5,by);ctx.quadraticCurveTo(sx-7.6,by-15,sx-7,by-34);ctx.fill();
+      const lx=cx+s*11;
+      ctx.fillStyle=lin(lx-8,hipY+4,lx+8,ankleY+6,[0,'#fffdf9',.4,'#f5efe5',.8,'#dfd5c6',1,'#c9beae']);
+      ctx.beginPath();ctx.moveTo(lx-8,hipY+4);ctx.lineTo(lx+8,hipY+4);ctx.lineTo(lx+7,ankleY+6);ctx.lineTo(lx-7,ankleY+6);ctx.closePath();ctx.fill();
+      // Мишки на штанинах
+      const by1=kneeY+18,by2=kneeY-18;
+      ctx.fillStyle='#e88096';
+      for(const by of [by1,by2]){
+        ctx.beginPath();ctx.arc(lx,by,2.6,0,6.28);ctx.fill();
+        ctx.beginPath();ctx.arc(lx-2.8,by-2.3,1.1,0,6.28);ctx.fill();
+        ctx.beginPath();ctx.arc(lx+2.8,by-2.3,1.1,0,6.28);ctx.fill();
+      }
+      // Пушистые тапочки
+      ctx.fillStyle=lin(lx-9,y-14,lx+9,y,[0,'#fff9fc',.5,'#f7dce4',1,'#dfb0be']);
+      ctx.beginPath();ctx.ellipse(lx,y-5,9,6.5,0,0,6.28);ctx.fill();
+      ctx.fillStyle='#e88096';ctx.beginPath();ctx.arc(lx,y-9,2,0,6.28);ctx.fill();
     }
-    ctx.fillStyle=lin(cx-30,H0+192,cx+30,H0+244,[0,'#111318',.4,'#222630',.7,'#14171c',1,'#090a0d']);
-    ctx.beginPath();ctx.moveTo(cx-23,H0+190);ctx.lineTo(cx+23,H0+190);ctx.quadraticCurveTo(cx+31,H0+218,cx+29,H0+239);ctx.quadraticCurveTo(cx,H0+246,cx-29,H0+239);ctx.quadraticCurveTo(cx-31,H0+218,cx-23,H0+190);ctx.fill();
-    ctx.fillStyle=lin(cx-25,H0+84,cx+25,H0+192,[0,'#171a20',.35,'#292e38',.55,'#191c22',.85,'#101216',1,'#0b0c0f']);
-    ctx.beginPath();ctx.moveTo(cx-19,H0+84);ctx.quadraticCurveTo(cx-27,H0+126,cx-21,H0+192);ctx.lineTo(cx+21,H0+192);ctx.quadraticCurveTo(cx+27,H0+126,cx+19,H0+84);ctx.closePath();ctx.fill();
-    for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*23-7,H0+88,cx+s*33+7,H0+186,[0,'#242933',.5,'#15181e',1,'#0c0d11']);
-      ctx.beginPath();ctx.moveTo(cx+s*18,H0+86);ctx.quadraticCurveTo(cx+s*34,H0+114,cx+s*32,H0+172);ctx.lineTo(cx+s*23,H0+176);ctx.quadraticCurveTo(cx+s*23,H0+132,cx+s*13,H0+96);ctx.fill();
-      ctx.fillStyle=lin(cx+s*27,H0+174,cx+s*31,H0+192,[0,'#fae6dc',1,'#d5b8ab']);ctx.beginPath();ctx.ellipse(cx+s*27.5,H0+182,4.6,7.8,s*.12,0,6.28);ctx.fill();
-    }
-    for(let i=-4;i<=4;i++){const px=cx+i*3.5,py=H0+82+Math.abs(i)*1.1;ctx.fillStyle='#faf4e6';ctx.beginPath();ctx.arc(px,py,2,0,6.28);ctx.fill()}
-    ctx.strokeStyle='#f2ead8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-5.5,H0+90);ctx.quadraticCurveTo(cx-1,H0+120,cx+3,H0+152);ctx.stroke();
-    ctx.fillStyle=lin(cx+27-17,H0+194-10,cx+27+17,H0+194+16,[0,'#d99a57',.5,'#b87838',1,'#8c5722']);rr(cx+27-16,H0+194-10,32,25,7);ctx.fill();
-    ctx.fillStyle='#7d491c';rr(cx+27-16,H0+194-10,32,11,{tl:7,tr:7,br:3,bl:3});ctx.fill();
-  }else if(S.outfit==='red'){
-    for(const s of [-1,1]){
-      const lx=cx+s*10.5;
-      ctx.fillStyle=lin(lx-6.5,0,lx+6.5,0,[0,'#d3b7ab',.38,'#fbf2ec',.75,'#ecd4c9',1,'#c2a193']);
-      ctx.beginPath();ctx.moveTo(lx-6.5,H0+226);ctx.quadraticCurveTo(lx-5.6,H0+265,lx-4,H0+306);ctx.lineTo(lx+4,H0+306);ctx.quadraticCurveTo(lx+5.6,H0+265,lx+6.5,H0+226);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#9e1c26';ctx.beginPath();ctx.ellipse(lx+s*2,fy-7,7.5,5.5,s*.1,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle=lin(cx-32,H0+104,cx+32,H0+285,[0,'#b51e2a',.35,'#e03745',.55,'#9c1420',.85,'#690b14',1,'#4c060d']);
-    ctx.beginPath();ctx.moveTo(cx-22,H0+106);ctx.quadraticCurveTo(cx-18,H0+116,cx,H0+120);ctx.quadraticCurveTo(cx+18,H0+116,cx+22,H0+106);
-    ctx.quadraticCurveTo(cx+30,H0+150,cx+24,H0+195);ctx.quadraticCurveTo(cx+36,H0+245,cx+34,H0+288);ctx.lineTo(cx-34,H0+288);ctx.quadraticCurveTo(cx-36,H0+245,cx-24,H0+195);ctx.quadraticCurveTo(cx-30,H0+150,cx-22,H0+106);ctx.fill();
-    ctx.strokeStyle='#b51e2a';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(cx-18,H0+106);ctx.lineTo(cx-15,H0+84);ctx.stroke();ctx.beginPath();ctx.moveTo(cx+18,H0+106);ctx.lineTo(cx+15,H0+84);ctx.stroke();
-    for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*24-5,H0+90,cx+s*28+5,H0+180,[0,'#faece4',.5,'#eed6c9',1,'#cfb3a5']);
-      ctx.beginPath();ctx.moveTo(cx+s*19,H0+86);ctx.quadraticCurveTo(cx+s*28,H0+120,cx+s*27,H0+178);ctx.lineTo(cx+s*22,H0+180);ctx.quadraticCurveTo(cx+s*21,H0+130,cx+s*15,H0+96);ctx.fill();
-    }
-    ctx.strokeStyle='#f2d27e';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,H0+94,9,0.2,2.94);ctx.stroke();
-  }else if(S.outfit==='blue'){
-    for(const s of [-1,1]){
-      const lx=cx+s*10.5;
-      ctx.fillStyle=lin(lx-6.5,0,lx+6.5,0,[0,'#d3b7ab',.38,'#fbf2ec',.75,'#ecd4c9',1,'#c2a193']);
-      ctx.beginPath();ctx.moveTo(lx-6.5,H0+244);ctx.quadraticCurveTo(lx-5.6,H0+274,lx-4,H0+306);ctx.lineTo(lx+4,H0+306);ctx.quadraticCurveTo(lx+5.6,H0+274,lx+6.5,H0+244);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#faf7f2';ctx.beginPath();ctx.ellipse(lx,fy-6,8,5,0,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle=lin(cx-36,H0+112,cx+36,H0+262,[0,'#87c5f5',.35,'#bce2ff',.6,'#6baae0',.85,'#4e88c2',1,'#386799']);
-    ctx.beginPath();ctx.moveTo(cx-18,H0+112);ctx.quadraticCurveTo(cx,H0+122,cx+18,H0+112);ctx.quadraticCurveTo(cx+24,H0+150,cx+19,H0+190);ctx.quadraticCurveTo(cx+40,H0+220,cx+42,H0+254);ctx.quadraticCurveTo(cx,H0+266,cx-42,H0+254);ctx.quadraticCurveTo(cx-40,H0+220,cx-19,H0+190);ctx.quadraticCurveTo(cx-24,H0+150,cx-18,H0+112);ctx.fill();
-    for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*26-8,H0+86,cx+s*32+8,H0+132,[0,'#bce2ff',.5,'#7cb8ec',1,'#528bc2']);
-      ctx.beginPath();ctx.ellipse(cx+s*25,H0+108,10,16,s*.25,0,6.28);ctx.fill();
-      ctx.fillStyle='#faece4';ctx.beginPath();ctx.ellipse(cx+s*29,H0+134,4.5,8,s*.12,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx-7,H0+192,8,5,-.2,0,6.28);ctx.fill();ctx.beginPath();ctx.ellipse(cx+7,H0+192,8,5,.2,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(cx,H0+192,3.5,0,6.28);ctx.fill();
   }else if(S.outfit==='beige'){
+    // Сапожки под тренчем
     for(const s of [-1,1]){
-      const lx=cx+s*10.5;
-      ctx.fillStyle=lin(lx-7,H0+210,lx+7,fy,[0,'#2e2620',.5,'#463a30',1,'#1f1915']);
-      ctx.beginPath();ctx.moveTo(lx-7,H0+210);ctx.lineTo(lx+7,H0+210);ctx.lineTo(lx+7.5,H0+304);ctx.lineTo(lx-7.5,H0+304);ctx.fill();
-      ctx.fillStyle='#181412';ctx.beginPath();ctx.ellipse(lx,fy-6,8.5,6.5,0,0,6.28);ctx.fill();
+      const lx=cx+s*11;
+      ctx.fillStyle=lin(lx-7,kneeY+20,lx+7,y,[0,'#3d3228',.5,'#241c15',1,'#16110c']);
+      ctx.beginPath();ctx.moveTo(lx-7,kneeY+30);ctx.lineTo(lx+7,kneeY+30);ctx.lineTo(lx+7,y-4);ctx.lineTo(lx-7,y-4);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#120e0a';ctx.beginPath();ctx.ellipse(lx,y-4,8,5,0,0,6.28);ctx.fill();
     }
-    ctx.fillStyle=lin(cx-32,H0+80,cx+32,H0+250,[0,'#e5d3b3',.35,'#d2ba92',.65,'#b89d72',1,'#967c54']);
-    ctx.beginPath();ctx.moveTo(cx-22,H0+80);ctx.quadraticCurveTo(cx-34,H0+140,cx-30,H0+246);ctx.lineTo(cx+30,H0+246);ctx.quadraticCurveTo(cx+34,H0+140,cx+22,H0+80);ctx.closePath();ctx.fill();
-    for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*25-8,H0+84,cx+s*36+8,H0+184,[0,'#e0cca9',.5,'#bfa57d',1,'#947a52']);
-      ctx.beginPath();ctx.moveTo(cx+s*20,H0+82);ctx.quadraticCurveTo(cx+s*38,H0+115,cx+s*36,H0+174);ctx.lineTo(cx+s*26,H0+178);ctx.quadraticCurveTo(cx+s*26,H0+130,cx+s*14,H0+94);ctx.fill();
-      ctx.fillStyle='#fae6dc';ctx.beginPath();ctx.ellipse(cx+s*31,H0+184,4.6,7.5,s*.12,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle='#7d633e';ctx.fillRect(cx-26,H0+158,52,9);
-    ctx.fillStyle='#d9c396';ctx.fillRect(cx-4,H0+157,8,11);
-    ctx.fillStyle=lin(cx-16,H0+66,cx+16,H0+106,[0,'#f7efe0',.5,'#e3d4bc',1,'#c4b296']);
-    ctx.beginPath();ctx.ellipse(cx,H0+80,16,8,0,0,6.28);ctx.fill();
-    ctx.beginPath();ctx.moveTo(cx+4,H0+84);ctx.lineTo(cx+12,H0+134);ctx.lineTo(cx+2,H0+136);ctx.lineTo(cx-2,H0+86);ctx.fill();
-  }else{
-    for(const s of [-1,1]){
-      const lx=cx+s*10.5;
-      ctx.fillStyle=lin(lx-6.5,0,lx+6.5,0,[0,'#d3b7ab',.38,'#fbf2ec',.75,'#ecd4c9',1,'#c2a193']);
-      ctx.beginPath();ctx.moveTo(lx-6.5,H0+244);ctx.quadraticCurveTo(lx-5.6,H0+274,lx-4,H0+306);ctx.lineTo(lx+4,H0+306);ctx.quadraticCurveTo(lx+5.6,H0+274,lx+6.5,H0+244);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#d6b06b';ctx.beginPath();ctx.ellipse(lx,fy-7,7,5,0,0,6.28);ctx.fill();
-    }
-    ctx.fillStyle=lin(cx-32,H0+100,cx+32,H0+275,[0,'#0f4d33',.35,'#1c7a52',.55,'#0e462f',.85,'#072b1c',1,'#041d12']);
-    ctx.beginPath();ctx.moveTo(cx-20,H0+106);ctx.quadraticCurveTo(cx-22,H0+150,cx-22,H0+195);ctx.quadraticCurveTo(cx-38,H0+235,cx-38,H0+272);ctx.quadraticCurveTo(cx,H0+282,cx+38,H0+272);ctx.quadraticCurveTo(cx+38,H0+235,cx+22,H0+195);ctx.quadraticCurveTo(cx+22,H0+150,cx+20,H0+106);ctx.fill();
-    for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*25-7,H0+88,cx+s*34+7,H0+184,[0,'#237d56',.5,'#0d422c',1,'#072619']);
-      ctx.beginPath();ctx.moveTo(cx+s*19,H0+84);ctx.quadraticCurveTo(cx+s*35,H0+115,cx+s*33,H0+172);ctx.lineTo(cx+s*24,H0+176);ctx.quadraticCurveTo(cx+s*24,H0+130,cx+s*14,H0+94);ctx.fill();
-      ctx.fillStyle='#fae6dc';ctx.beginPath();ctx.ellipse(cx+s*28.5,H0+182,4.4,7.5,s*.12,0,6.28);ctx.fill();
-    }
-    ctx.strokeStyle='#f2d27e';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx-15,H0+86);ctx.quadraticCurveTo(cx,H0+116,cx+15,H0+86);ctx.stroke();
   }
 
-  ctx.fillStyle=lin(cx-6.5,H0+62,cx+6.5,H0+86,[0,'#d5b9ad',.5,'#faece4',1,'#c4a79b']);ctx.fillRect(cx-6,H0+62,12,22);
+  // 4. НИЖНЯЯ ЧАСТЬ ОДЕЖДЫ (ЮБКИ / ПОДОЛЫ ПЛАТЬЕВ / ШТАНЫ)
+  if(S.outfit==='black'){
+    // Чёрная плиссированная мини-юбка
+    ctx.fillStyle=lin(cx-30,waistY+10,cx+30,hipY+32,[0,'#1a1d24',.4,'#2b303c',.65,'#14171d',1,'#0a0b0f']);
+    ctx.beginPath();ctx.moveTo(cx-19,waistY+10);ctx.lineTo(cx+19,waistY+10);
+    ctx.quadraticCurveTo(cx+29,hipY+5,cx+30,hipY+28);
+    ctx.quadraticCurveTo(cx,hipY+35,cx-30,hipY+28);
+    ctx.quadraticCurveTo(cx-29,hipY+5,cx-19,waistY+10);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.09)';ctx.lineWidth=1.2;
+    for(const ox of [-14,-7,0,7,14]){ctx.beginPath();ctx.moveTo(cx+ox*.7,waistY+12);ctx.lineTo(cx+ox*1.15,hipY+30);ctx.stroke()}
+  }else if(S.outfit==='red'){
+    // Красное вечернее платье в пол (с разрезом)
+    ctx.fillStyle=lin(cx-34,waistY,cx+34,kneeY+22,[0,'#c9222f',.35,'#e33b48',.55,'#a61723',.82,'#6b0b13',1,'#49060c']);
+    ctx.beginPath();ctx.moveTo(cx-19,waistY+8);ctx.lineTo(cx+19,waistY+8);
+    ctx.quadraticCurveTo(cx+29,hipY+8,cx+34,kneeY+26);
+    ctx.lineTo(cx+18,kneeY+34);ctx.lineTo(cx+8,hipY+38);ctx.lineTo(cx+14,kneeY+30);
+    ctx.lineTo(cx-34,kneeY+26);ctx.quadraticCurveTo(cx-29,hipY+8,cx-19,waistY+8);ctx.fill();
+    // Шёлковые блики
+    ctx.fillStyle='rgba(255,200,205,.2)';ctx.beginPath();ctx.ellipse(cx-8,hipY+12,5,34,.06,0,6.28);ctx.fill();
+  }else if(S.outfit==='blue'){
+    // Голубое летнее платье с пышной юбкой
+    ctx.fillStyle=lin(cx-38,waistY,cx+38,kneeY-12,[0,'#92ccf7',.35,'#c4e5ff',.6,'#6faee3',.85,'#4a84be',1,'#356391']);
+    ctx.beginPath();ctx.moveTo(cx-18,waistY+8);ctx.lineTo(cx+18,waistY+8);
+    ctx.quadraticCurveTo(cx+38,hipY+18,cx+41,kneeY-14);
+    ctx.quadraticCurveTo(cx,kneeY-2,cx-41,kneeY-14);
+    ctx.quadraticCurveTo(cx-38,hipY+18,cx-18,waistY+8);ctx.fill();
+    // Складки юбки
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.4;
+    for(const ox of [-18,-6,6,18]){ctx.beginPath();ctx.moveTo(cx+ox*.6,waistY+14);ctx.lineTo(cx+ox*1.5,kneeY-16);ctx.stroke()}
+  }else if(S.outfit==='emerald'){
+    // Изумрудное платье в пол
+    ctx.fillStyle=lin(cx-36,waistY,cx+36,kneeY+26,[0,'#125438',.35,'#1f8058',.55,'#0e452d',.85,'#062617',1,'#03150c']);
+    ctx.beginPath();ctx.moveTo(cx-19,waistY+8);ctx.lineTo(cx+19,waistY+8);
+    ctx.quadraticCurveTo(cx+30,hipY+10,cx+35,kneeY+26);
+    ctx.quadraticCurveTo(cx,kneeY+36,cx-35,kneeY+26);
+    ctx.quadraticCurveTo(cx-30,hipY+10,cx-19,waistY+8);ctx.fill();
+  }else if(S.outfit==='beige'){
+    // Тренч (низ)
+    ctx.fillStyle=lin(cx-32,waistY,cx+32,kneeY+10,[0,'#e8d7b8',.35,'#d6be96',.65,'#ba9f73',1,'#967c52']);
+    ctx.beginPath();ctx.moveTo(cx-20,waistY+8);ctx.lineTo(cx+20,waistY+8);
+    ctx.quadraticCurveTo(cx+32,hipY+14,cx+32,kneeY+8);
+    ctx.quadraticCurveTo(cx,kneeY+14,cx-32,kneeY+8);
+    ctx.quadraticCurveTo(cx-32,hipY+14,cx-20,waistY+8);ctx.fill();
+  }else{
+    // Пижама (низ рубашки поверх штанов)
+    ctx.fillStyle=lin(cx-26,waistY+6,cx+26,hipY+10,[0,'#ffffff',.45,'#f7f1e7',.85,'#dfd6c7',1,'#cec3b2']);
+    ctx.beginPath();ctx.moveTo(cx-19,waistY+8);ctx.lineTo(cx+19,waistY+8);
+    ctx.quadraticCurveTo(cx+25,hipY+4,cx+25,hipY+12);
+    ctx.quadraticCurveTo(cx,hipY+16,cx-25,hipY+12);
+    ctx.quadraticCurveTo(cx-25,hipY+4,cx-19,waistY+8);ctx.fill();
+  }
+
+  // 5. РУКИ (за спиной/боками, но видны чётко)
+  const isPajama=S.outfit==='white', isTrench=S.outfit==='beige', isLongSleeve=(S.outfit==='black'||S.outfit==='emerald'||isPajama||isTrench);
+  for(const s of [-1,1]){
+    const sx0=cx+s*23, sy0=shY+4;
+    const ex=cx+s*31, ey=waistY+4;
+    const wx=cx+s*29, wy=hipY+14;
+    // Плечо-локоть-запястье
+    if(isLongSleeve){
+      const col=isPajama?[0,'#ffffff',.55,'#f3ece1',1,'#d7ccbc']:isTrench?[0,'#e2cfa8',.5,'#bfa67e',1,'#967d55']:S.outfit==='emerald'?[0,'#237d56',.5,'#0d422c',1,'#072619']:[0,'#262b35',.5,'#14171d',1,'#0b0d10'];
+      ctx.strokeStyle=lin(sx0,sy0,ex,ey,col);ctx.lineWidth=10;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(sx0,sy0);ctx.quadraticCurveTo(ex,ey-10,ex,ey);ctx.stroke();
+      ctx.strokeStyle=lin(ex,ey,wx,wy,col);ctx.lineWidth=8.5;
+      ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();
+      // Кисть
+      ctx.fillStyle=lin(wx-4,wy,wx+4,wy+10,[0,'#fbe8de',1,'#d4b6a8']);
+      ctx.beginPath();ctx.ellipse(wx,wy+7,4.2,7,s*.1,0,6.28);ctx.fill();
+    }else{
+      // Открытые руки
+      ctx.strokeStyle=lin(sx0,sy0,ex,ey,[0,'#fbe8de',.5,'#eed6c9',1,'#cfb2a4']);ctx.lineWidth=8.5;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(sx0,sy0);ctx.quadraticCurveTo(ex,ey-10,ex,ey);ctx.stroke();
+      ctx.lineWidth=7.2;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(wx,wy);ctx.stroke();
+      ctx.fillStyle=lin(wx-4,wy,wx+4,wy+10,[0,'#fbe8de',1,'#d4b6a8']);
+      ctx.beginPath();ctx.ellipse(wx,wy+6,3.8,6.8,s*.1,0,6.28);ctx.fill();
+    }
+  }
+
+  // 6. ТОРС / ЛИФ (верх платья/водолазки/рубашки)
+  if(S.outfit==='white'){
+    ctx.fillStyle=lin(cx-24,shY,cx+24,waistY+8,[0,'#ffffff',.45,'#f8f2e8',.82,'#e4dbcc',1,'#d1c6b5']);
+    ctx.beginPath();ctx.moveTo(cx-21,shY+2);ctx.quadraticCurveTo(cx-24,chestY,cx-19,waistY+8);ctx.lineTo(cx+19,waistY+8);ctx.quadraticCurveTo(cx+24,chestY,cx+21,shY+2);ctx.closePath();ctx.fill();
+    // Мишки на груди
+    ctx.fillStyle='#e88096';
+    for(const [bx0,by0] of [[cx-9,chestY+8],[cx+8,chestY+28],[cx-5,waistY-12]]){
+      ctx.beginPath();ctx.arc(bx0,by0,4.5,0,6.28);ctx.fill();
+      ctx.beginPath();ctx.arc(bx0-3.5,by0-3.5,2,0,6.28);ctx.fill();
+      ctx.beginPath();ctx.arc(bx0+3.5,by0-3.5,2,0,6.28);ctx.fill();
+    }
+    // Воротник и пуговицы
+    ctx.strokeStyle='#cfc4b2';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx-8,shY+2);ctx.lineTo(cx,shY+24);ctx.lineTo(cx+8,shY+2);ctx.stroke();
+    ctx.fillStyle='#e88096';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(cx,shY+28+i*22,1.8,0,6.28);ctx.fill()}
+  }else if(S.outfit==='black'){
+    ctx.fillStyle=lin(cx-22,shY,cx+22,waistY+8,[0,'#1a1e25',.35,'#2c323e',.55,'#1b1f26',.85,'#101318',1,'#0a0c0f']);
+    ctx.beginPath();ctx.moveTo(cx-20,shY+2);ctx.quadraticCurveTo(cx-23,chestY,cx-19,waistY+8);ctx.lineTo(cx+19,waistY+8);ctx.quadraticCurveTo(cx+23,chestY,cx+20,shY+2);ctx.closePath();ctx.fill();
+    // Жемчужный чокер и нить
+    for(let i=-4;i<=4;i++){const px=cx+i*3.4,py=neckY+4+Math.abs(i)*1;ctx.fillStyle='#faf4e6';ctx.beginPath();ctx.arc(px,py,2,0,6.28);ctx.fill()}
+    ctx.strokeStyle='#f2ead8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-5,neckY+10);ctx.quadraticCurveTo(cx-1,chestY+10,cx+3,chestY+34);ctx.stroke();
+  }else if(S.outfit==='red'){
+    ctx.fillStyle=lin(cx-20,chestY-12,cx+20,waistY+8,[0,'#cf2432',.4,'#e53c4a',.65,'#9e1420',1,'#690b13']);
+    ctx.beginPath();ctx.moveTo(cx-18,chestY-10);ctx.quadraticCurveTo(cx,chestY+4,cx+18,chestY-10);
+    ctx.quadraticCurveTo(cx+22,chestY+18,cx+19,waistY+8);ctx.lineTo(cx-19,waistY+8);ctx.quadraticCurveTo(cx-22,chestY+18,cx-18,chestY-10);ctx.fill();
+    // Бретели
+    ctx.strokeStyle='#b81d2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-16,chestY-8);ctx.lineTo(cx-13,shY);ctx.stroke();ctx.beginPath();ctx.moveTo(cx+16,chestY-8);ctx.lineTo(cx+13,shY);ctx.stroke();
+    // Золотое ожерелье
+    ctx.strokeStyle='#f2d27e';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,neckY+12,8,0.25,2.89);ctx.stroke();
+  }else if(S.outfit==='blue'){
+    ctx.fillStyle=lin(cx-20,shY,cx+20,waistY+8,[0,'#92ccf7',.4,'#c4e5ff',.65,'#6faee3',1,'#4a84be']);
+    ctx.beginPath();ctx.moveTo(cx-19,shY+2);ctx.quadraticCurveTo(cx-22,chestY,cx-18,waistY+8);ctx.lineTo(cx+18,waistY+8);ctx.quadraticCurveTo(cx+22,chestY,cx+19,shY+2);ctx.closePath();ctx.fill();
+    // Белый воротник и бант на талии
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(cx-10,shY+2);ctx.quadraticCurveTo(cx,shY+18,cx+10,shY+2);ctx.quadraticCurveTo(cx,shY+8,cx-10,shY+2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(cx-6,waistY+4,6.5,4,-.2,0,6.28);ctx.fill();ctx.beginPath();ctx.ellipse(cx+6,waistY+4,6.5,4,.2,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(cx,waistY+4,2.8,0,6.28);ctx.fill();
+  }else if(S.outfit==='beige'){
+    ctx.fillStyle=lin(cx-22,shY,cx+22,waistY+8,[0,'#e8d7b8',.35,'#d6be96',.65,'#b89d72',1,'#947a52']);
+    ctx.beginPath();ctx.moveTo(cx-20,shY+2);ctx.quadraticCurveTo(cx-23,chestY,cx-19,waistY+8);ctx.lineTo(cx+19,waistY+8);ctx.quadraticCurveTo(cx+23,chestY,cx+20,shY+2);ctx.closePath();ctx.fill();
+    // Лацканы, пояс, пуговицы
+    ctx.fillStyle='#a3895e';ctx.beginPath();ctx.moveTo(cx-10,shY+2);ctx.lineTo(cx-2,chestY+6);ctx.lineTo(cx-8,chestY+10);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(cx+10,shY+2);ctx.lineTo(cx+2,chestY+6);ctx.lineTo(cx+8,chestY+10);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#7d633e';ctx.fillRect(cx-21,waistY-2,42,8);
+    ctx.fillStyle='#e3ce9f';ctx.fillRect(cx-4,waistY-3,8,10);
+    // Шарф вокруг шеи
+    ctx.fillStyle=lin(cx-15,neckY-2,cx+15,chestY+12,[0,'#fbf3e4',.5,'#e5d6be',1,'#c4b195']);
+    ctx.beginPath();ctx.ellipse(cx,neckY+4,15,7,0,0,6.28);ctx.fill();
+    ctx.beginPath();ctx.moveTo(cx+3,neckY+8);ctx.lineTo(cx+9,chestY+26);ctx.lineTo(cx+1,chestY+27);ctx.lineTo(cx-3,neckY+9);ctx.fill();
+  }else{
+    ctx.fillStyle=lin(cx-20,shY,cx+20,waistY+8,[0,'#125438',.35,'#1f8058',.55,'#0d432c',1,'#062415']);
+    ctx.beginPath();ctx.moveTo(cx-19,shY+2);ctx.quadraticCurveTo(cx-22,chestY,cx-18,waistY+8);ctx.lineTo(cx+18,waistY+8);ctx.quadraticCurveTo(cx+22,chestY,cx+19,shY+2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#f2d27e';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-13,shY+2);ctx.quadraticCurveTo(cx,chestY-4,cx+13,shY+2);ctx.stroke();
+    ctx.fillStyle='#f7dc8e';ctx.beginPath();ctx.arc(cx,chestY-4,2.4,0,6.28);ctx.fill();
+  }
+
+  // 7. ШЕЯ И ГОЛОВА
+  ctx.fillStyle=lin(cx-6,shY-8,cx+6,shY+4,[0,'#d4b8ac',.5,'#faece4',1,'#c2a598']);
+  ctx.fillRect(cx-6,neckY-4,12,14);
+
+  // Форма лица (утончённый овал)
+  ctx.fillStyle=rad(cx-4,headY-4,3,cx,headY+6,28,[0,'#fffbf8',.55,'#fdf0e8',.88,'#edd5c9',1,'#d5b8aa']);
+  ctx.beginPath();ctx.moveTo(cx-17.5,headY-10);ctx.quadraticCurveTo(cx,headY-22,cx+17.5,headY-10);
+  ctx.quadraticCurveTo(cx+19.5,headY+8,cx+8.5,headY+21);
+  ctx.quadraticCurveTo(cx,headY+26,cx-8.5,headY+21);
+  ctx.quadraticCurveTo(cx-19.5,headY+8,cx-17.5,headY-10);ctx.fill();
+
+  // Румянец
+  ctx.fillStyle='rgba(235,145,140,.18)';
+  ctx.beginPath();ctx.ellipse(cx-10.5,headY+7,4.8,2.6,-.1,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx+10.5,headY+7,4.8,2.6,.1,0,6.28);ctx.fill();
+
+  // Брови
+  ctx.strokeStyle='rgba(155,138,118,.72)';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(cx-13.5,headY-5.5);ctx.quadraticCurveTo(cx-8.5,headY-7.2,cx-3.8,headY-6);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+13.5,headY-5.5);ctx.quadraticCurveTo(cx+8.5,headY-7.2,cx+3.8,headY-6);ctx.stroke();
+
+  // Глаза (серо-зелёные)
+  for(const s of [-1,1]){
+    const ex=cx+s*8.2,ey=headY+1;
+    ctx.fillStyle='rgba(80,60,58,.15)';ctx.beginPath();ctx.ellipse(ex,ey-2,4.5,1.4,0,0,6.28);ctx.fill();
+    ctx.fillStyle='#fafcfb';ctx.beginPath();ctx.ellipse(ex,ey,4.1,3,0,0,6.28);ctx.fill();
+    ctx.fillStyle=rad(ex,ey,1,ex,ey,3.6,[0,'#c0d6c3',.5,'#758f7b',.88,'#344a3c',1,'#1f2e24']);
+    ctx.beginPath();ctx.arc(ex,ey,2.9,0,6.28);ctx.fill();
+    ctx.fillStyle='#0e0908';ctx.beginPath();ctx.arc(ex,ey,1.4,0,6.28);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-.9,ey-.9,.85,0,6.28);ctx.fill();
+    ctx.strokeStyle='#271a18';ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(ex-s*4.2,ey-.3);ctx.quadraticCurveTo(ex,ey-4.1,ex+s*4.4,ey-.7);ctx.stroke();
+  }
+
+  // Нос и губы
+  ctx.strokeStyle='rgba(160,120,112,.35)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx-.8,headY+6.5);ctx.quadraticCurveTo(cx-1.4,headY+9.5,cx+.4,headY+10);ctx.stroke();
+  ctx.fillStyle='#b64b52';
+  ctx.beginPath();ctx.moveTo(cx-4.2,headY+14.2);ctx.quadraticCurveTo(cx-1.8,headY+12.2,cx,headY+13.3);ctx.quadraticCurveTo(cx+1.8,headY+12.2,cx+4.2,headY+14.2);ctx.quadraticCurveTo(cx,headY+18,cx-4.2,headY+14.2);ctx.fill();
+  ctx.fillStyle='#d66e73';ctx.beginPath();ctx.ellipse(cx,headY+14.7,3,.9,0,0,6.28);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(cx-.7,headY+14.7,1,.35,0,0,6.28);ctx.fill();
+
+  // 8. ПЕРЕДНИЕ ВОЛОСЫ И ЧЁЛКА
+  // Верхний объём на макушке
+  ctx.fillStyle=lin(cx-20,headY-28,cx+20,headY-6,[0,'#b8ad96',.3,'#eae3d4',.6,'#faf6ec',1,'#c5bca8']);
+  ctx.beginPath();ctx.ellipse(cx,headY-9,21,20,0,0,6.28);ctx.fill();
 
   if(S.hair===0||S.hair===1){
-    const len=S.hair===0?cyh+118:cyh+188;
+    // Пряди у лица, обрамляющие скулы
     for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*15,cyh-20,cx+s*(S.hair===0?31:36),len,[0,'#cfc5b0',.25,'#f7f3e6',.55,'#e5ddca',.85,'#cac1ad',1,'#aa9f88']);
-      ctx.beginPath();ctx.moveTo(cx+s*15,cyh-18);
-      if(S.hair===0){
-        ctx.bezierCurveTo(cx+s*30,cyh-6,cx+s*32,cyh+36,cx+s*28,cyh+84);ctx.quadraticCurveTo(cx+s*26,cyh+112,cx+s*19,cyh+118);
-      }else{
-        ctx.bezierCurveTo(cx+s*34,cyh+10,cx+s*38,cyh+95,cx+s*28,cyh+168);ctx.quadraticCurveTo(cx+s*24,cyh+186,cx+s*16,cyh+182);
-      }
-      ctx.quadraticCurveTo(cx+s*13,cyh+102,cx+s*16,cyh+68);ctx.bezierCurveTo(cx+s*17,cyh+32,cx+s*13,cyh-2,cx+s*13,cyh-14);ctx.closePath();ctx.fill();
+      const endY=S.hair===0?neckY+26:waistY+14;
+      ctx.fillStyle=lin(cx+s*16,headY-12,cx+s*26,endY,[0,'#d2c8b4',.3,'#f7f3e6',.65,'#e2dac7',1,'#b5aa93']);
+      ctx.beginPath();ctx.moveTo(cx+s*15,headY-12);
+      if(S.hair===0){ctx.quadraticCurveTo(cx+s*26,headY+6,cx+s*20,neckY+24);ctx.quadraticCurveTo(cx+s*14,neckY+12,cx+s*14,headY+4)}
+      else{ctx.quadraticCurveTo(cx+s*28,headY+35,cx+s*20,waistY+12);ctx.quadraticCurveTo(cx+s*13,neckY+10,cx+s*13,headY+4)}
+      ctx.closePath();ctx.fill();
     }
+    // Косая чёлка-шторка
+    ctx.fillStyle=lin(cx-18,headY-24,cx+18,headY-2,[0,'#fffdf6',.45,'#f5efe0',.8,'#dad1be',1,'#beb39c']);
+    ctx.beginPath();ctx.moveTo(cx-18,headY-7);ctx.quadraticCurveTo(cx-13,headY-24,cx+2,headY-22);ctx.quadraticCurveTo(cx+17,headY-20,cx+19,headY-4);ctx.quadraticCurveTo(cx+11,headY-12,cx+2,headY-12.5);ctx.quadraticCurveTo(cx-7,headY-13,cx-13,headY-9);ctx.closePath();ctx.fill();
   }else if(S.hair===2){
+    // Пучок + выбившиеся прядки у висков
     for(const s of [-1,1]){
-      ctx.strokeStyle='#e8e1d0';ctx.lineWidth=3.5;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(cx+s*20,cyh-8);ctx.quadraticCurveTo(cx+s*24,cyh+26,cx+s*20,cyh+56);ctx.stroke();
+      ctx.strokeStyle='#e8e0cf';ctx.lineWidth=2.6;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(cx+s*17,headY-6);ctx.quadraticCurveTo(cx+s*21,headY+10,cx+s*18,headY+24);ctx.stroke();
     }
+    ctx.fillStyle=lin(cx-18,headY-24,cx+18,headY-2,[0,'#fffdf6',.45,'#f5efe0',.8,'#dad1be',1,'#beb39c']);
+    ctx.beginPath();ctx.moveTo(cx-18,headY-8);ctx.quadraticCurveTo(cx-12,headY-24,cx+3,headY-22);ctx.quadraticCurveTo(cx+17,headY-19,cx+18,headY-5);ctx.quadraticCurveTo(cx+8,headY-13,cx-4,headY-12);ctx.quadraticCurveTo(cx-12,headY-11,cx-18,headY-8);ctx.fill();
   }else{
+    // Каре с ровной чёлкой
     for(const s of [-1,1]){
-      ctx.fillStyle=lin(cx+s*18,cyh-16,cx+s*26,cyh+38,[0,'#d5ccb8',.5,'#f5f0e2',1,'#c4baa4']);
-      ctx.beginPath();ctx.ellipse(cx+s*22,cyh+12,6,18,s*.1,0,6.28);ctx.fill();
+      ctx.fillStyle=lin(cx+s*16,headY-10,cx+s*24,headY+28,[0,'#d4cab6',.5,'#f4efe1',1,'#bfb59e']);
+      ctx.beginPath();ctx.ellipse(cx+s*19,headY+10,5.5,16,s*.08,0,6.28);ctx.fill();
     }
+    ctx.fillStyle=lin(cx-18,headY-24,cx+18,headY-4,[0,'#fffdf6',.45,'#f5efe0',.8,'#dad1be',1,'#beb39c']);
+    ctx.beginPath();ctx.moveTo(cx-18,headY-7);ctx.quadraticCurveTo(cx-13,headY-24,cx,headY-23);ctx.quadraticCurveTo(cx+13,headY-24,cx+18,headY-7);ctx.lineTo(cx+15,headY-6);ctx.quadraticCurveTo(cx,headY-13,cx-15,headY-6);ctx.closePath();ctx.fill();
   }
 
-  ctx.fillStyle=lin(cx-23,cyh-30,cx+23,cyh+10,[0,'#b5aa93',.3,'#eae3d4',.6,'#faf6ec',1,'#c7beaa']);
-  ctx.beginPath();ctx.ellipse(cx,cyh-10,24,23,0,0,6.28);ctx.fill();
-
-  ctx.fillStyle=rad(cx-5,cyh-3,4,cx,cyh+5,32,[0,'#fffbf8',.55,'#fdf0e8',.88,'#eed7cc',1,'#d8bdb0']);
-  ctx.beginPath();ctx.moveTo(cx-19.5,cyh-10);ctx.quadraticCurveTo(cx,cyh-23,cx+19.5,cyh-10);ctx.quadraticCurveTo(cx+21.5,cyh+10,cx+9.5,cyh+23);ctx.quadraticCurveTo(cx,cyh+28.5,cx-9.5,cyh+23);ctx.quadraticCurveTo(cx-21.5,cyh+10,cx-19.5,cyh-10);ctx.fill();
-  ctx.fillStyle='rgba(235,150,145,.16)';ctx.beginPath();ctx.ellipse(cx-12,cyh+8,5.2,2.8,-.1,0,6.28);ctx.fill();ctx.beginPath();ctx.ellipse(cx+12,cyh+8,5.2,2.8,.1,0,6.28);ctx.fill();
-  ctx.strokeStyle='rgba(162,145,125,.7)';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(cx-15.5,cyh-6.5);ctx.quadraticCurveTo(cx-10,cyh-8.4,cx-4.5,cyh-7);ctx.stroke();ctx.beginPath();ctx.moveTo(cx+15.5,cyh-6.5);ctx.quadraticCurveTo(cx+10,cyh-8.4,cx+4.5,cyh-7);ctx.stroke();
-  for(const s of [-1,1]){
-    const ex=cx+s*9.2,ey=cyh+1;
-    ctx.fillStyle='rgba(90,68,65,.14)';ctx.beginPath();ctx.ellipse(ex,ey-2.2,5,1.5,0,0,6.28);ctx.fill();
-    ctx.fillStyle='#fafcfb';ctx.beginPath();ctx.ellipse(ex,ey,4.5,3.3,0,0,6.28);ctx.fill();
-    ctx.fillStyle=rad(ex,ey,1,ex,ey,4,[0,'#bfd5c2',.5,'#78927e',.88,'#384d3f',1,'#223126']);ctx.beginPath();ctx.arc(ex,ey,3.2,0,6.28);ctx.fill();
-    ctx.fillStyle='#0e0908';ctx.beginPath();ctx.arc(ex,ey,1.5,0,6.28);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1,ey-1,.9,0,6.28);ctx.fill();
-    ctx.strokeStyle='#291c19';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(ex-s*4.6,ey-.4);ctx.quadraticCurveTo(ex,ey-4.5,ex+s*4.8,ey-.8);ctx.stroke();
-    ctx.strokeStyle='rgba(150,120,115,.28)';ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(ex-s*3.4,ey-3.4);ctx.quadraticCurveTo(ex,ey-5.6,ex+s*3.4,ey-3.4);ctx.stroke();
-  }
-  ctx.strokeStyle='rgba(160,120,112,.36)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(cx-1,cyh+7);ctx.quadraticCurveTo(cx-1.7,cyh+10.4,cx+.4,cyh+11);ctx.stroke();
-  ctx.fillStyle='#be5258';ctx.beginPath();ctx.moveTo(cx-4.8,cyh+15.8);ctx.quadraticCurveTo(cx-2,cyh+13.6,cx,cyh+14.8);ctx.quadraticCurveTo(cx+2,cyh+13.6,cx+4.8,cyh+15.8);ctx.quadraticCurveTo(cx,cyh+20,cx-4.8,cyh+15.8);ctx.fill();
-  ctx.fillStyle='#d97176';ctx.beginPath();ctx.ellipse(cx,cyh+16.4,3.4,1,0,0,6.28);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(cx-.8,cyh+16.4,1.2,.38,0,0,6.28);ctx.fill();
-
-  if(S.hair!==3){
-    ctx.fillStyle=lin(cx-21,cyh-26,cx+21,cyh-2,[0,'#fffdf6',.45,'#f5efe0',.8,'#dad1be',1,'#beb39c']);
-    ctx.beginPath();ctx.moveTo(cx-20.5,cyh-8);ctx.quadraticCurveTo(cx-15.5,cyh-27,cx+2,cyh-25);ctx.quadraticCurveTo(cx+19.5,cyh-23,cx+21.5,cyh-4);ctx.quadraticCurveTo(cx+13.5,cyh-12.5,cx+3,cyh-13.5);ctx.quadraticCurveTo(cx-8,cyh-14.5,cx-15.5,cyh-10);ctx.quadraticCurveTo(cx-18.5,cyh-7,cx-20.5,cyh-8);ctx.closePath();ctx.fill();
-  }else{
-    ctx.fillStyle=lin(cx-21,cyh-26,cx+21,cyh-4,[0,'#fffdf6',.45,'#f5efe0',.8,'#dad1be',1,'#beb39c']);
-    ctx.beginPath();ctx.moveTo(cx-21,cyh-8);ctx.quadraticCurveTo(cx-15,cyh-27,cx,cyh-26);ctx.quadraticCurveTo(cx+15,cyh-27,cx+21,cyh-8);ctx.lineTo(cx+18,cyh-7);ctx.quadraticCurveTo(cx,cyh-15,cx-18,cyh-7);ctx.closePath();ctx.fill();
-  }
-  ctx.fillStyle='#ecd08a';ctx.beginPath();ctx.arc(cx-19,cyh+9,1.6,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(cx+19,cyh+9,1.6,0,6.28);ctx.fill();
+  // Серёжки
+  ctx.fillStyle='#ecd08a';ctx.beginPath();ctx.arc(cx-17,headY+8,1.5,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(cx+17,headY+8,1.5,0,6.28);ctx.fill();
 }
 
 function drawGuineaPig(x,y){
@@ -544,7 +677,7 @@ function drawPart2(){
   ctx.fillStyle='#8e5e6b';rr(tx+42,ty-2,24,16,3);ctx.fill();ctx.fillStyle='#f2d7df';rr(tx+72,ty-2,11,16,3);ctx.fill();ctx.fillStyle='#c9e6f2';rr(tx+87,ty,9,14,2.5);ctx.fill();ctx.fillStyle='#d46c7a';rr(tx+104,ty-2,6,15,2);ctx.fill();
   ctx.fillStyle='#181b20';rr(tx+36,592,22,12,6);ctx.fill();rr(tx+68,596,22,12,6);ctx.fill();
 
-  drawStandGirl(225,620);
+  drawStandGirl(225,640);
 
   ctx.save();ctx.fillStyle=lin(225,140,225,740,[0,'rgba(255,248,210,.26)',1,'rgba(255,245,200,0)']);
   ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+ww,wy);ctx.lineTo(320,740);ctx.lineTo(130,740);ctx.fill();
@@ -556,31 +689,25 @@ function drawLetterOverlay(){
   ctx.save();
   ctx.fillStyle='rgba(8,12,10,.88)';ctx.fillRect(0,0,W,H);
   ctx.fillStyle=rad(W/2,H/2,80,W/2,H/2,460,[0,'rgba(255,245,220,.12)',1,'rgba(0,0,0,.45)']);ctx.fillRect(0,0,W,H);
-
   ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=26;ctx.shadowOffsetY=12;
-  const pg=lin(44,120,406,460,[0,'#f8f2e2',.5,'#f0e6d0',1,'#e3d5b8']);
-  ctx.fillStyle=pg;
+  ctx.fillStyle=lin(44,120,406,460,[0,'#f8f2e2',.5,'#f0e6d0',1,'#e3d5b8']);
   ctx.beginPath();ctx.moveTo(44,132);ctx.lineTo(406,130);ctx.lineTo(406,448);
   ctx.bezierCurveTo(375,438,350,472,315,462);
   ctx.bezierCurveTo(280,452,255,488,220,474);
   ctx.bezierCurveTo(185,460,160,492,125,476);
   ctx.bezierCurveTo(95,462,68,480,44,462);
   ctx.closePath();ctx.fill();ctx.restore();
-
   ctx.strokeStyle='rgba(130,110,80,.28)';ctx.lineWidth=1.2;ctx.strokeRect(60,148,330,308);
-
   ctx.fillStyle='#34271c';ctx.font='italic 500 18px Georgia, "Times New Roman", serif';ctx.textAlign='left';
   const lines=['Когда-то любили и будем!','Когда-то пылали сердца.','Нашу любовь не забудем,','Хоть даже она и прошла.','Прошла да не вовс'];
   const lx=76,ly=214,lh=46;
   lines.forEach((ln,i)=>ctx.fillText(ln,lx,ly+i*lh));
   ctx.fillStyle='rgba(52,39,28,.45)';ctx.fillRect(lx+154,ly+4*lh-14,6,14);
-
   ctx.save();ctx.setLineDash([6,7]);ctx.strokeStyle='rgba(235,225,200,.16)';ctx.lineWidth=1.5;
   ctx.beginPath();
   ctx.moveTo(44,462);ctx.bezierCurveTo(68,480,95,462,125,476);ctx.bezierCurveTo(160,492,185,460,220,474);
   ctx.bezierCurveTo(255,488,280,452,315,462);ctx.bezierCurveTo(350,472,375,438,406,448);
   ctx.lineTo(404,630);ctx.lineTo(46,632);ctx.closePath();ctx.stroke();ctx.restore();
-
   const bx=140,by=676,bw=170,bh=48;
   ctx.fillStyle='rgba(0,0,0,.4)';rr(bx+2,by+3,bw,bh,24);ctx.fill();
   ctx.fillStyle=lin(bx,by,bx,by+bh,[0,'#fbf5e6',1,'#dfd3ba']);rr(bx,by,bw,bh,24);ctx.fill();
@@ -620,7 +747,6 @@ function drawOutfitMenu(){
   ctx.fillStyle='rgba(8,12,10,.86)';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#f7f2e7';ctx.font='700 17px Nunito, sans-serif';ctx.textAlign='center';
   ctx.fillText('Выбор наряда из шкафа',W/2,152);
-
   const items=[
     {id:'white',title:'Белый наряд',sub:'Пижама с мишками'},
     {id:'black',title:'Чёрный наряд',sub:'Водолазка, юбка, каблуки'},
@@ -664,7 +790,6 @@ function drawOutfitMenu(){
     ctx.fillStyle='rgba(255,255,255,.72)';ctx.font='500 11px Nunito, sans-serif';
     ctx.fillText(it.sub,x0+cw/2,y0+112);
   });
-
   const bx=140,by=652,bw=170,bh=46;
   ctx.fillStyle=lin(bx,by,bx,by+bh,[0,'#fbf5e6',1,'#dfd3ba']);rr(bx,by,bw,bh,24);ctx.fill();
   ctx.fillStyle='#3b2c20';ctx.font='700 16px Nunito, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -677,7 +802,6 @@ function drawHairMenu(){
   ctx.fillStyle='rgba(8,12,10,.86)';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#f7f2e7';ctx.font='700 18px Nunito, sans-serif';ctx.textAlign='center';
   ctx.fillText('Выбор причёски у зеркала',W/2,170);
-
   const items=[
     {x:52,y:235,id:0,title:'До плеч',sub:'Косая чёлка (как на фото)'},
     {x:232,y:235,id:1,title:'Длинные локоны',sub:'Волнистые до пояса'},
@@ -702,7 +826,6 @@ function drawHairMenu(){
     ctx.fillStyle='rgba(255,255,255,.72)';ctx.font='500 11.5px Nunito, sans-serif';
     ctx.fillText(it.sub,it.x+cw/2,it.y+123);
   });
-
   const bx=140,by=630,bw=170,bh=48;
   ctx.fillStyle=lin(bx,by,bx,by+bh,[0,'#fbf5e6',1,'#dfd3ba']);rr(bx,by,bw,bh,24);ctx.fill();
   ctx.fillStyle='#3b2c20';ctx.font='700 16px Nunito, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -715,7 +838,6 @@ function drawUI(){
   if(S.bookOpen){drawBookOverlay();return}
   if(S.outfitMenu){drawOutfitMenu();return}
   if(S.hairMenu){drawHairMenu();return}
-
   const p=.65+.35*Math.sin(S.t*.005);
   if(S.sc===0){
     ctx.save();ctx.shadowColor='#ffe694';ctx.shadowBlur=14*p;
